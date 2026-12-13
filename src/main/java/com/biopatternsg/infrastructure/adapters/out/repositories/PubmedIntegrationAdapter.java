@@ -21,6 +21,7 @@ import com.biopatternsg.domain.port.out.TriggerPubmedIntegration;
 import com.biopatternsg.infrastructure.adapters.mappers.PipelineMapper;
 import com.biopatternsg.infrastructure.clients.PubmedRestClient;
 import com.biopatternsg.infrastructure.dtos.BuildPairsRequest;
+import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.GenerateAlignedObjectsRequest;
 import com.biopatternsg.infrastructure.dtos.GenerateKbRequest;
 import com.biopatternsg.infrastructure.dtos.SearchPubmedIdsRequest;
@@ -31,7 +32,9 @@ import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @ApplicationScoped
@@ -134,5 +137,57 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
             log.error("Error calling Pubmed API generateAlignedObjects for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
+    }
+
+    @Override
+    public void executeFindRoles(PipelineConfig pipelineConfig) {
+        String userId = resolveSessionUserId(pipelineConfig.getId());
+        if (userId == null || userId.isBlank()) {
+            log.error("Cannot trigger FIND_ROLES for pipeline {}: userId is missing or empty in session context", pipelineConfig.getId());
+            throw new IllegalStateException("userId is missing or empty in session context for pipeline " + pipelineConfig.getId());
+        }
+
+        List<String> alignedObjects = resolveAlignedObjects(pipelineConfig);
+
+        log.info("Triggering FIND_ROLES in PubMed integration for pipeline {} with {} aligned objects: {}",
+                pipelineConfig.getId(), alignedObjects.size(), alignedObjects);
+
+        FindRolesRequest request = new FindRolesRequest(
+                pipelineConfig.getId(),
+                alignedObjects
+        );
+
+        try {
+            pubmedRestClient.findRoles(request, userId);
+            log.info("Pubmed API findRoles called successfully for pipeline {}", pipelineConfig.getId());
+        } catch (Exception e) {
+            log.error("Error calling Pubmed API findRoles for pipeline {}", pipelineConfig.getId(), e);
+            throw e instanceof RuntimeException re ? re : new RuntimeException(e);
+        }
+    }
+
+    private String resolveSessionUserId(String pipelineId) {
+        try {
+            if (sessionUtil != null && sessionUtil.getContext() != null && sessionUtil.getContext().containsKey("x-user-id")) {
+                return sessionUtil.getUserId();
+            }
+        } catch (Exception e) {
+            log.warn("Could not retrieve userId from sessionUtil for pipeline {}: {}", pipelineId, e.getMessage());
+        }
+        return null;
+    }
+
+    private List<String> resolveAlignedObjects(PipelineConfig pipelineConfig) {
+        List<String> alignedObjects = pipelineConfig.getAlignedExpertObjects();
+        if (alignedObjects != null && !alignedObjects.isEmpty()) {
+            return alignedObjects;
+        }
+        if (pipelineConfig.getExpertObjects() == null) {
+            return Collections.emptyList();
+        }
+        return pipelineConfig.getExpertObjects().stream()
+                .map(ExpertObjectConfig::getSymbol)
+                .filter(Objects::nonNull)
+                .toList();
     }
 }

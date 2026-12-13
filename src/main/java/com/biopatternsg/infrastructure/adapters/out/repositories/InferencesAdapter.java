@@ -19,7 +19,6 @@ import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.models.pipeline_config.ExpertObjectConfig;
 import com.biopatternsg.domain.port.out.TriggerInferences;
 import com.biopatternsg.infrastructure.clients.InferencesRestClient;
-import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.PathwayInferenceRequest;
 import com.biopatternsg.infrastructure.dtos.PathwayInferenceResponse;
 import com.biopatternsg.infrastructure.session.SessionUtil;
@@ -43,51 +42,6 @@ public class InferencesAdapter implements TriggerInferences {
                              SessionUtil sessionUtil) {
         this.inferencesRestClient = inferencesRestClient;
         this.sessionUtil = sessionUtil;
-    }
-
-    @Override
-    public void executeFindRoles(PipelineConfig pipelineConfig) {
-        String userId = null;
-        try {
-            if (sessionUtil != null && sessionUtil.getContext() != null && sessionUtil.getContext().containsKey("x-user-id")) {
-                userId = sessionUtil.getUserId();
-            }
-        } catch (Exception e) {
-            log.warn("Could not retrieve userId from sessionUtil for pipeline {}: {}", pipelineConfig.getId(), e.getMessage());
-        }
-
-        if (userId == null || userId.isBlank()) {
-            log.error("Cannot trigger FIND_ROLES for pipeline {}: userId is missing or empty in session context", pipelineConfig.getId());
-            throw new IllegalStateException("userId is missing or empty in session context for pipeline " + pipelineConfig.getId());
-        }
-
-        List<String> alignedObjects = pipelineConfig.getAlignedExpertObjects();
-        if (alignedObjects == null || alignedObjects.isEmpty()) {
-            if (pipelineConfig.getExpertObjects() != null) {
-                alignedObjects = pipelineConfig.getExpertObjects().stream()
-                        .map(ExpertObjectConfig::getSymbol)
-                        .filter(Objects::nonNull)
-                        .toList();
-            } else {
-                alignedObjects = Collections.emptyList();
-            }
-        }
-
-        log.info("Triggering FIND_ROLES for pipeline {} with {} aligned objects: {}",
-                pipelineConfig.getId(), alignedObjects.size(), alignedObjects);
-
-        FindRolesRequest request = new FindRolesRequest(
-                pipelineConfig.getId(),
-                alignedObjects
-        );
-
-        try {
-            inferencesRestClient.findRoles(request, userId);
-            log.info("Inferences API findRoles called successfully for pipeline {}", pipelineConfig.getId());
-        } catch (Exception e) {
-            log.error("Error calling Inferences API findRoles for pipeline {}", pipelineConfig.getId(), e);
-            throw e instanceof RuntimeException re ? re : new RuntimeException(e);
-        }
     }
 
     @Override

@@ -32,9 +32,10 @@ public enum PipelineSteps {
     BUILD_KNOWLEDGE_BASE("build_knowledge_base", PipelineStage.PUBMED_INTEGRATION),
     GENERATE_ALIGNED_OBJECTS("generate_aligned_objects", PipelineStage.PUBMED_INTEGRATION),
     UPDATE_ALIGNED_OBJECTS("update_aligned_objects", PipelineStage.PUBMED_INTEGRATION),
+    CONFIGURE_KNOWLEDGE_BASE("configure_knowledge_base", PipelineStage.PUBMED_INTEGRATION),
+    FIND_ROLES("find_roles", PipelineStage.PUBMED_INTEGRATION),
+    UPDATE_BIOLOGICAL_OBJECTS("update_biological_objects", PipelineStage.PUBMED_INTEGRATION),
     CONFIGURE_INFERENCES("configure_inferences", PipelineStage.INFERENCES),
-    FIND_ROLES("find_roles", PipelineStage.INFERENCES),
-    UPDATE_BIOLOGICAL_OBJECTS("update_biological_objects", PipelineStage.INFERENCES),
     SELECT_CLOSING_OBJECTS("select_closing_objects", PipelineStage.INFERENCES),
     INFER_PATHWAYS("infer_pathways", PipelineStage.INFERENCES);
 

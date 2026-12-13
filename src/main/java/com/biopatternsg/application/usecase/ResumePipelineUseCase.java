@@ -54,7 +54,8 @@ public class ResumePipelineUseCase implements ResumePipeline {
             PipelineSteps.SEARCH_PUBMED_IDS,
             PipelineSteps.SEARCH_PUBTATOR,
             PipelineSteps.BUILD_KNOWLEDGE_BASE,
-            PipelineSteps.GENERATE_ALIGNED_OBJECTS
+            PipelineSteps.GENERATE_ALIGNED_OBJECTS,
+            PipelineSteps.FIND_ROLES
     );
 
     @Getter

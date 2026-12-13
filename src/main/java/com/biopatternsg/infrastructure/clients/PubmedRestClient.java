@@ -16,6 +16,7 @@
 package com.biopatternsg.infrastructure.clients;
 
 import com.biopatternsg.infrastructure.dtos.BuildPairsRequest;
+import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.GenerateKbRequest;
 import com.biopatternsg.infrastructure.dtos.SearchPubmedIdsRequest;
 import com.biopatternsg.infrastructure.dtos.SearchPubtatorRequest;
@@ -47,4 +48,8 @@ public interface PubmedRestClient {
     @POST
     @Path("/pubmed/generate-aligned-objects")
     void generateAlignedObjects(GenerateAlignedObjectsRequest request, @HeaderParam("x-user-id") String userId);
+
+    @POST
+    @Path("/pubmed/find-roles")
+    void findRoles(FindRolesRequest request, @HeaderParam("x-user-id") String userId);
 }

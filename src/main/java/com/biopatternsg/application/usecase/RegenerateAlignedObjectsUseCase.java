@@ -40,6 +40,12 @@ public class RegenerateAlignedObjectsUseCase implements RegenerateAlignedObjects
             throw new UnprocessableEntityException("The pipeline don't exists");
         }
         pipelineService.updateStep(pipelineId, PipelineSteps.UPDATE_ALIGNED_OBJECTS, Status.PENDING);
+        pipelineService.updateStep(pipelineId, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, Status.PENDING);
+        pipelineService.updateStep(pipelineId, PipelineSteps.FIND_ROLES, Status.PENDING);
+        pipelineService.updateStep(pipelineId, PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS, Status.PENDING);
+        pipelineService.updateStep(pipelineId, PipelineSteps.CONFIGURE_INFERENCES, Status.PENDING);
+        pipelineService.updateStep(pipelineId, PipelineSteps.SELECT_CLOSING_OBJECTS, Status.PENDING);
+        pipelineService.updateStep(pipelineId, PipelineSteps.INFER_PATHWAYS, Status.PENDING);
         triggerPubmedIntegration.executeGenerateAlignedObjects(pipeline);
     }
 }
