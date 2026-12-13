@@ -18,6 +18,5 @@ package com.biopatternsg.domain.port.out;
 import com.biopatternsg.domain.models.PipelineConfig;
 
 public interface TriggerInferences {
-    void executeFindRoles(PipelineConfig pipelineConfig);
     void executeInferPathways(PipelineConfig pipelineConfig);
 }

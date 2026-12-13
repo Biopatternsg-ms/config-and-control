@@ -22,7 +22,7 @@ The use case acts as a **lightweight orchestrator** (Constitution Principle II):
 
 1. **Candidate Step Range Resolution:**
    - If `microService == SEARCH_BIOLOGICAL_OBJECTS`: candidate steps are `[LAUNCH, TRANSCRIPTION_FACTOR, EXPERT_OBJECTS, SEARCH_LEVELS]`.
-   - If `microService == PUBMED_INTEGRATION`: candidate steps are `[COMBINATIONS, SEARCH_PUBMED_IDS, SEARCH_PUBTATOR, BUILD_KNOWLEDGE_BASE, GENERATE_ALIGNED_OBJECTS]`.
+   - If `microService == PUBMED_INTEGRATION`: candidate steps are `[COMBINATIONS, SEARCH_PUBMED_IDS, SEARCH_PUBTATOR, BUILD_KNOWLEDGE_BASE, GENERATE_ALIGNED_OBJECTS, FIND_ROLES]` (where `FIND_ROLES` resolves its predecessor as `CONFIGURE_KNOWLEDGE_BASE` in `PipelineStepOrchestrator.resolvePreviousStep`).
 2. **Database Query:**
    - Invokes `PipelineRepository.findInProgressBySteps(candidateSteps)` to retrieve all pipelines currently in progress within those steps.
 3. **Resilient Batch Processing:**

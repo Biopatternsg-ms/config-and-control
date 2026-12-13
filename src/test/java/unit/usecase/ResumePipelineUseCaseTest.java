@@ -167,6 +167,7 @@ class ResumePipelineUseCaseTest {
                 case SEARCH_PUBTATOR -> PipelineSteps.SEARCH_PUBMED_IDS;
                 case BUILD_KNOWLEDGE_BASE -> PipelineSteps.SEARCH_PUBTATOR;
                 case GENERATE_ALIGNED_OBJECTS -> PipelineSteps.BUILD_KNOWLEDGE_BASE;
+                case FIND_ROLES -> PipelineSteps.CONFIGURE_KNOWLEDGE_BASE;
                 default -> null;
             };
         }
@@ -299,7 +300,7 @@ class ResumePipelineUseCaseTest {
     }
 
     @Test
-    @DisplayName("PUBMED_INTEGRATION: should map all steps 5..9 to their respective predecessors")
+    @DisplayName("PUBMED_INTEGRATION: should map all PubMed steps including FIND_ROLES to their respective predecessors")
     void execute_pubmedIntegration_allStepsMapped() {
         NetworkConfig net = NetworkConfig.builder().id("net-pm").userId("pm-user-456").build();
         networkRepository.networks.put("net-pm", net);
@@ -309,14 +310,15 @@ class ResumePipelineUseCaseTest {
         PipelineConfig p7 = PipelineConfig.builder().id("pipe-7").networkId("net-pm").step(PipelineSteps.SEARCH_PUBTATOR).build();
         PipelineConfig p8 = PipelineConfig.builder().id("pipe-8").networkId("net-pm").step(PipelineSteps.BUILD_KNOWLEDGE_BASE).build();
         PipelineConfig p9 = PipelineConfig.builder().id("pipe-9").networkId("net-pm").step(PipelineSteps.GENERATE_ALIGNED_OBJECTS).build();
+        PipelineConfig p10 = PipelineConfig.builder().id("pipe-10").networkId("net-pm").step(PipelineSteps.FIND_ROLES).build();
 
-        pipelineRepository.inProgressPipelinesToReturn = List.of(p5, p6, p7, p8, p9);
+        pipelineRepository.inProgressPipelinesToReturn = List.of(p5, p6, p7, p8, p9, p10);
 
         PipelineResumeSummary summary = useCase.execute(MicroService.PUBMED_INTEGRATION);
 
         assertEquals(MicroService.PUBMED_INTEGRATION, summary.getMicroService());
-        assertEquals(5, summary.getTotalFound());
-        assertEquals(5, summary.getResumedCount());
+        assertEquals(6, summary.getTotalFound());
+        assertEquals(6, summary.getResumedCount());
         assertEquals(0, summary.getFailedCount());
 
         assertEquals(List.of(
@@ -324,7 +326,8 @@ class ResumePipelineUseCaseTest {
                 PipelineSteps.SEARCH_PUBMED_IDS,
                 PipelineSteps.SEARCH_PUBTATOR,
                 PipelineSteps.BUILD_KNOWLEDGE_BASE,
-                PipelineSteps.GENERATE_ALIGNED_OBJECTS
+                PipelineSteps.GENERATE_ALIGNED_OBJECTS,
+                PipelineSteps.FIND_ROLES
         ), pipelineRepository.capturedSteps);
 
         assertEquals(PipelineSteps.SEARCH_LEVELS, pipelineStepOrchestrator.orchestratedSteps.get("pipe-5"));
@@ -332,6 +335,7 @@ class ResumePipelineUseCaseTest {
         assertEquals(PipelineSteps.SEARCH_PUBMED_IDS, pipelineStepOrchestrator.orchestratedSteps.get("pipe-7"));
         assertEquals(PipelineSteps.SEARCH_PUBTATOR, pipelineStepOrchestrator.orchestratedSteps.get("pipe-8"));
         assertEquals(PipelineSteps.BUILD_KNOWLEDGE_BASE, pipelineStepOrchestrator.orchestratedSteps.get("pipe-9"));
+        assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, pipelineStepOrchestrator.orchestratedSteps.get("pipe-10"));
     }
 
     @Test

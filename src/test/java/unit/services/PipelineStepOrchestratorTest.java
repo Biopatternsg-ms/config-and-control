@@ -41,15 +41,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class PipelineStepOrchestratorTest {
 
     static class FakeTriggerInferences implements TriggerInferences {
-        AtomicBoolean executeFindRolesCalled = new AtomicBoolean(false);
         AtomicBoolean executeInferPathwaysCalled = new AtomicBoolean(false);
         AtomicReference<PipelineConfig> capturedConfig = new AtomicReference<>();
-
-        @Override
-        public void executeFindRoles(PipelineConfig pipelineConfig) {
-            executeFindRolesCalled.set(true);
-            capturedConfig.set(pipelineConfig);
-        }
 
         @Override
         public void executeInferPathways(PipelineConfig pipelineConfig) {
@@ -64,6 +57,9 @@ class PipelineStepOrchestratorTest {
         AtomicBoolean executeSearchPubtatorCalled = new AtomicBoolean(false);
         AtomicBoolean executeBuildKnowledgeBaseCalled = new AtomicBoolean(false);
         AtomicBoolean executeGenerateAlignedObjectsCalled = new AtomicBoolean(false);
+        AtomicBoolean executeFindRolesCalled = new AtomicBoolean(false);
+        AtomicReference<PipelineConfig> capturedFindRolesConfig = new AtomicReference<>();
+        boolean failFindRoles = false;
 
         @Override
         public void executeBuildsPairs(PipelineConfig pipelineConfig) {
@@ -88,6 +84,15 @@ class PipelineStepOrchestratorTest {
         @Override
         public void executeGenerateAlignedObjects(PipelineConfig pipelineConfig) {
             executeGenerateAlignedObjectsCalled.set(true);
+        }
+
+        @Override
+        public void executeFindRoles(PipelineConfig pipelineConfig) {
+            executeFindRolesCalled.set(true);
+            capturedFindRolesConfig.set(pipelineConfig);
+            if (failFindRoles) {
+                throw new RuntimeException("PubMed findRoles failed");
+            }
         }
     }
 
@@ -160,15 +165,56 @@ class PipelineStepOrchestratorTest {
     }
 
     @Test
-    @DisplayName("When CONFIGURE_INFERENCES completes, orchestrator triggers executeFindRoles on TriggerInferences")
-    void orchestrate_configureInferences_triggersFindRoles() {
+    @DisplayName("When CONFIGURE_KNOWLEDGE_BASE completes, orchestrator resets downstream steps, sets FIND_ROLES IN_PROGRESS and triggers PubMed executeFindRoles")
+    void orchestrate_configureKnowledgeBase_resetsDownstreamAndTriggersFindRoles() {
         PipelineConfig config = PipelineConfig.builder().id("pipe-100").build();
+
+        orchestrator.orchestrate(config, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE);
+
+        assertEquals(5, pipelineService.stepRecords.size());
+        assertEquals(PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS, pipelineService.stepRecords.get(0).step);
+        assertEquals(Status.PENDING, pipelineService.stepRecords.get(0).status);
+        assertEquals(PipelineSteps.CONFIGURE_INFERENCES, pipelineService.stepRecords.get(1).step);
+        assertEquals(Status.PENDING, pipelineService.stepRecords.get(1).status);
+        assertEquals(PipelineSteps.SELECT_CLOSING_OBJECTS, pipelineService.stepRecords.get(2).step);
+        assertEquals(Status.PENDING, pipelineService.stepRecords.get(2).status);
+        assertEquals(PipelineSteps.INFER_PATHWAYS, pipelineService.stepRecords.get(3).step);
+        assertEquals(Status.PENDING, pipelineService.stepRecords.get(3).status);
+        assertEquals(PipelineSteps.FIND_ROLES, pipelineService.stepRecords.get(4).step);
+        assertEquals(Status.IN_PROGRESS, pipelineService.stepRecords.get(4).status);
+
+        assertTrue(triggerPubmedIntegration.executeFindRolesCalled.get(),
+                "executeFindRoles must be invoked on TriggerPubmedIntegration when CONFIGURE_KNOWLEDGE_BASE completes");
+        assertEquals("pipe-100", triggerPubmedIntegration.capturedFindRolesConfig.get().getId());
+    }
+
+    @Test
+    @DisplayName("When CONFIGURE_KNOWLEDGE_BASE completes and PubMed executeFindRoles fails, FIND_ROLES is marked FAILED")
+    void orchestrate_configureKnowledgeBase_findRolesFails_marksFailed() {
+        triggerPubmedIntegration.failFindRoles = true;
+        PipelineConfig config = PipelineConfig.builder().id("pipe-100-err").build();
+
+        orchestrator.orchestrate(config, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE);
+
+        StepRecord lastRecord = pipelineService.stepRecords.get(pipelineService.stepRecords.size() - 1);
+        assertEquals(PipelineSteps.FIND_ROLES, lastRecord.step);
+        assertEquals(Status.FAILED, lastRecord.status);
+    }
+
+    @Test
+    @DisplayName("When CONFIGURE_INFERENCES completes, orchestrator resets only INFER_PATHWAYS, sets SELECT_CLOSING_OBJECTS IN_PROGRESS and does NOT trigger findRoles")
+    void orchestrate_configureInferences_resetsOnlyInferPathwaysAndDoesNotTriggerFindRoles() {
+        PipelineConfig config = PipelineConfig.builder().id("pipe-100-inf").build();
 
         orchestrator.orchestrate(config, PipelineSteps.CONFIGURE_INFERENCES);
 
-        assertTrue(triggerInferences.executeFindRolesCalled.get(),
-                "executeFindRoles must be invoked when CONFIGURE_INFERENCES completes");
-        assertEquals("pipe-100", triggerInferences.capturedConfig.get().getId());
+        assertEquals(2, pipelineService.stepRecords.size());
+        assertEquals(PipelineSteps.INFER_PATHWAYS, pipelineService.stepRecords.get(0).step);
+        assertEquals(Status.PENDING, pipelineService.stepRecords.get(0).status);
+        assertEquals(PipelineSteps.SELECT_CLOSING_OBJECTS, pipelineService.stepRecords.get(1).step);
+        assertEquals(Status.IN_PROGRESS, pipelineService.stepRecords.get(1).status);
+        assertFalse(triggerPubmedIntegration.executeFindRolesCalled.get(),
+                "executeFindRoles must NOT be invoked when CONFIGURE_INFERENCES completes");
     }
 
     @Test
@@ -186,17 +232,17 @@ class PipelineStepOrchestratorTest {
     }
 
     @Test
-    @DisplayName("When UPDATE_BIOLOGICAL_OBJECTS completes, orchestrator sets SELECT_CLOSING_OBJECTS to IN_PROGRESS")
-    void orchestrate_updateBiologicalObjects_setsSelectClosingObjectsInProgress() {
+    @DisplayName("When UPDATE_BIOLOGICAL_OBJECTS completes, orchestrator resets INFER_PATHWAYS and sets CONFIGURE_INFERENCES to IN_PROGRESS")
+    void orchestrate_updateBiologicalObjects_resetsInferPathwaysAndSetsConfigureInferencesInProgress() {
         PipelineConfig config = PipelineConfig.builder().id("pipe-101-bio").build();
 
         orchestrator.orchestrate(config, PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS);
 
-        assertEquals(1, pipelineService.stepRecords.size());
-        StepRecord record = pipelineService.stepRecords.get(0);
-        assertEquals("pipe-101-bio", record.id);
-        assertEquals(PipelineSteps.SELECT_CLOSING_OBJECTS, record.step);
-        assertEquals(Status.IN_PROGRESS, record.status);
+        assertEquals(2, pipelineService.stepRecords.size());
+        assertEquals(PipelineSteps.INFER_PATHWAYS, pipelineService.stepRecords.get(0).step);
+        assertEquals(Status.PENDING, pipelineService.stepRecords.get(0).status);
+        assertEquals(PipelineSteps.CONFIGURE_INFERENCES, pipelineService.stepRecords.get(1).step);
+        assertEquals(Status.IN_PROGRESS, pipelineService.stepRecords.get(1).status);
     }
 
     @Test
@@ -231,8 +277,8 @@ class PipelineStepOrchestratorTest {
     }
 
     @Test
-    @DisplayName("When UPDATE_ALIGNED_OBJECTS completes, orchestrator sets CONFIGURE_INFERENCES to IN_PROGRESS")
-    void orchestrate_updateAlignedObjects_setsConfigureInferencesInProgress() {
+    @DisplayName("When UPDATE_ALIGNED_OBJECTS completes, orchestrator sets CONFIGURE_KNOWLEDGE_BASE to IN_PROGRESS")
+    void orchestrate_updateAlignedObjects_setsConfigureKnowledgeBaseInProgress() {
         PipelineConfig config = PipelineConfig.builder().id("pipe-103").build();
 
         orchestrator.orchestrate(config, PipelineSteps.UPDATE_ALIGNED_OBJECTS);
@@ -240,7 +286,7 @@ class PipelineStepOrchestratorTest {
         assertEquals(1, pipelineService.stepRecords.size());
         StepRecord record = pipelineService.stepRecords.get(0);
         assertEquals("pipe-103", record.id);
-        assertEquals(PipelineSteps.CONFIGURE_INFERENCES, record.step);
+        assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, record.step);
         assertEquals(Status.IN_PROGRESS, record.status);
     }
 
@@ -263,6 +309,17 @@ class PipelineStepOrchestratorTest {
         orchestrator.resumePipeline(config, "user-42", MicroService.PUBMED_INTEGRATION);
 
         assertTrue(triggerPubmedIntegration.executeSearchPubmedIdsCalled.get());
+    }
+
+    @Test
+    @DisplayName("resumePipeline with PUBMED_INTEGRATION for FIND_ROLES resolves CONFIGURE_KNOWLEDGE_BASE and triggers executeFindRoles")
+    void resumePipeline_pubmedIntegration_findRoles_resolvesConfigureKnowledgeBase() {
+        PipelineConfig config = PipelineConfig.builder().id("pipe-pm-roles").step(PipelineSteps.FIND_ROLES).build();
+
+        orchestrator.resumePipeline(config, "user-42", MicroService.PUBMED_INTEGRATION);
+
+        assertTrue(triggerPubmedIntegration.executeFindRolesCalled.get());
+        assertEquals("pipe-pm-roles", triggerPubmedIntegration.capturedFindRolesConfig.get().getId());
     }
 
     @Test

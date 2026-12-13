@@ -12,7 +12,7 @@
 ---
 
 ## 1. Purpose
-Resets the manual expert object alignment confirmation step (`UPDATE_ALIGNED_OBJECTS`) to `PENDING` and re-triggers aligned object generation in the external `pubmed-integration` microservice.
+Resets the manual expert object alignment confirmation step (`UPDATE_ALIGNED_OBJECTS`) and all downstream dependent steps (`CONFIGURE_KNOWLEDGE_BASE`, `FIND_ROLES`, `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS`) to `PENDING`, then re-triggers aligned object generation in the external `pubmed-integration` microservice.
 
 ---
 
@@ -20,7 +20,7 @@ Resets the manual expert object alignment confirmation step (`UPDATE_ALIGNED_OBJ
 
 1. Receives `pipelineId`.
 2. Looks up the pipeline via `PipelineRepository.findById(pipelineId)`. If not found, throws `UnprocessableEntityException("The pipeline don't exists")`.
-3. Resets the `PipelineSteps.UPDATE_ALIGNED_OBJECTS` step to `Status.PENDING` via `PipelineService.updateStep(...)`.
+3. Cascade-resets 7 steps (`UPDATE_ALIGNED_OBJECTS`, `CONFIGURE_KNOWLEDGE_BASE`, `FIND_ROLES`, `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS`) to `Status.PENDING` via `PipelineService.updateStep(...)`.
 4. Triggers aligned objects generation by calling `TriggerPubmedIntegration.executeGenerateAlignedObjects(pipeline)`.
 
 ---
@@ -46,7 +46,7 @@ sequenceDiagram
         Controller-->>Client: 422 Unprocessable Entity
     end
     PipeRepo-->>UseCase: PipelineConfig
-    UseCase->>PipeService: updateStep(id, UPDATE_ALIGNED_OBJECTS, PENDING)
+    UseCase->>PipeService: updateStep(id, UPDATE_ALIGNED_OBJECTS..INFER_PATHWAYS, PENDING)
     UseCase->>PubmedAdapter: executeGenerateAlignedObjects(pipeline)
     UseCase-->>Controller: void
     Controller-->>Client: 202 Accepted ("Regeneration triggered")

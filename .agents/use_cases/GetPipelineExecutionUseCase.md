@@ -17,7 +17,7 @@ Acts as a **lightweight orchestrator** (Constitution Principle II) that coordina
 
 1. Retrieves the `PipelineConfig` entity via `PipelineRepository.findById(pipelineId)`.
 2. If not found, throws `UnprocessableEntityException("The pipeline don't exists")`.
-3. Delegates construction of the metric and timeline execution report to `PipelineExecutionService.buildExecutionReport(pipelineConfig)`.
+3. Delegates construction of the metric and timeline execution report to `PipelineExecutionService.buildExecutionReport(pipelineConfig)`, which iterates the 17 ordered steps of `PipelineSteps.values()` (preserving the flat step list structure: 9 steps under `PUBMED_INTEGRATION` ending in `CONFIGURE_KNOWLEDGE_BASE` `"Configure Knowledge Base"` with icon `"SlidersHorizontal"`, `FIND_ROLES`, and `UPDATE_BIOLOGICAL_OBJECTS` displayed as `"Verify Biological Roles"`, followed by 3 steps under `INFERENCES`: `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, `INFER_PATHWAYS`).
 4. Returns the consolidated `ExperimentExecutionResponse` built by the service.
 
 ---

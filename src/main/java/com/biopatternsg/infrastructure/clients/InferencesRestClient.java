@@ -15,7 +15,6 @@
  */
 package com.biopatternsg.infrastructure.clients;
 
-import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.PathwayInferenceRequest;
 import com.biopatternsg.infrastructure.dtos.PathwayInferenceResponse;
 import jakarta.ws.rs.Consumes;
@@ -30,10 +29,6 @@ import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public interface InferencesRestClient {
-
-    @POST
-    @Path("/inferences/find-roles")
-    void findRoles(FindRolesRequest request, @HeaderParam("x-user-id") String userId);
 
     @POST
     @Path("/inferences/pathways/run")

@@ -16,6 +16,7 @@
 package unit.services;
 
 import com.biopatternsg.application.services.impl.PipelineServiceImpl;
+import com.biopatternsg.domain.enums.PipelineStage;
 import com.biopatternsg.domain.enums.PipelineSteps;
 import com.biopatternsg.domain.enums.Status;
 import com.biopatternsg.domain.exceptions.UnprocessableEntityException;
@@ -131,5 +132,31 @@ class PipelineServiceTest {
         assertThrows(UnprocessableEntityException.class, () ->
                 service.updateStep("non-existent", statusUpdate)
         );
+    }
+
+    @Test
+    @DisplayName("PipelineSteps.fromString should resolve CONFIGURE_KNOWLEDGE_BASE in upper and lower case and persist metrics")
+    void pipelineSteps_configureKnowledgeBase_resolvesAndPersists() {
+        assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, PipelineSteps.fromString("CONFIGURE_KNOWLEDGE_BASE"));
+        assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, PipelineSteps.fromString("configure_knowledge_base"));
+        assertEquals(PipelineStage.PUBMED_INTEGRATION, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE.getStage());
+        assertEquals(PipelineStage.PUBMED_INTEGRATION, PipelineSteps.FIND_ROLES.getStage());
+        assertEquals(PipelineStage.PUBMED_INTEGRATION, PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS.getStage());
+        assertEquals(PipelineStage.INFERENCES, PipelineSteps.CONFIGURE_INFERENCES.getStage());
+
+        repository.storedConfig = PipelineConfig.builder()
+                .id("pipe-kb")
+                .statuses(new ArrayList<>())
+                .build();
+
+        PipelineStatus statusUpdate = PipelineStatus.builder()
+                .step(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE)
+                .status(Status.COMPLETED)
+                .metrics(Map.of("Restriction Level", "RESTRICTED"))
+                .build();
+
+        PipelineConfig result = service.updateStep("pipe-kb", statusUpdate);
+        assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, result.getStep());
+        assertEquals("RESTRICTED", result.getStatuses().get(0).getMetrics().get("Restriction Level"));
     }
 }

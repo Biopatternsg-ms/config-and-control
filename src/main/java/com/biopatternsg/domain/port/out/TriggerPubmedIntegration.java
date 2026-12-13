@@ -23,4 +23,5 @@ public interface TriggerPubmedIntegration {
     void executeSearchPubtator(PipelineConfig pipelineConfig);
     void executeBuildKnowledgeBase(PipelineConfig pipelineConfig);
     void executeGenerateAlignedObjects(PipelineConfig pipelineConfig);
+    void executeFindRoles(PipelineConfig pipelineConfig);
 }

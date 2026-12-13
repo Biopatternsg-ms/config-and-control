@@ -95,17 +95,18 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.UPDATE_ALIGNED_OBJECTS, Status.IN_PROGRESS);
             }
             case UPDATE_ALIGNED_OBJECTS -> {
-                log.info("Step UPDATE_ALIGNED_OBJECTS completed successfully for pipeline {}, setting CONFIGURE_INFERENCES to IN_PROGRESS", pipelineConfig.getId());
-                pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.CONFIGURE_INFERENCES, Status.IN_PROGRESS);
+                log.info("Step UPDATE_ALIGNED_OBJECTS completed successfully for pipeline {}, setting CONFIGURE_KNOWLEDGE_BASE to IN_PROGRESS", pipelineConfig.getId());
+                pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, Status.IN_PROGRESS);
             }
-            case CONFIGURE_INFERENCES -> {
-                log.info("Step CONFIGURE_INFERENCES completed successfully for pipeline {}, resetting downstream steps and triggering FIND_ROLES", pipelineConfig.getId());
+            case CONFIGURE_KNOWLEDGE_BASE -> {
+                log.info("Step CONFIGURE_KNOWLEDGE_BASE completed successfully for pipeline {}, resetting downstream steps and triggering FIND_ROLES in PubMed integration", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS, Status.PENDING);
+                pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.CONFIGURE_INFERENCES, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SELECT_CLOSING_OBJECTS, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.INFER_PATHWAYS, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.FIND_ROLES, Status.IN_PROGRESS);
                 try {
-                    triggerInferences.executeFindRoles(pipelineConfig);
+                    triggerPubmedIntegration.executeFindRoles(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to execute find roles for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.FIND_ROLES, Status.FAILED);
@@ -116,7 +117,13 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS, Status.IN_PROGRESS);
             }
             case UPDATE_BIOLOGICAL_OBJECTS -> {
-                log.info("Step UPDATE_BIOLOGICAL_OBJECTS completed successfully for pipeline {}, setting SELECT_CLOSING_OBJECTS to IN_PROGRESS", pipelineConfig.getId());
+                log.info("Step UPDATE_BIOLOGICAL_OBJECTS completed successfully for pipeline {}, resetting INFER_PATHWAYS and setting CONFIGURE_INFERENCES to IN_PROGRESS", pipelineConfig.getId());
+                pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.INFER_PATHWAYS, Status.PENDING);
+                pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.CONFIGURE_INFERENCES, Status.IN_PROGRESS);
+            }
+            case CONFIGURE_INFERENCES -> {
+                log.info("Step CONFIGURE_INFERENCES completed successfully for pipeline {}, resetting INFER_PATHWAYS and setting SELECT_CLOSING_OBJECTS to IN_PROGRESS", pipelineConfig.getId());
+                pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.INFER_PATHWAYS, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SELECT_CLOSING_OBJECTS, Status.IN_PROGRESS);
             }
             case SELECT_CLOSING_OBJECTS -> {
@@ -154,6 +161,7 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
             case SEARCH_PUBTATOR -> PipelineSteps.SEARCH_PUBMED_IDS;
             case BUILD_KNOWLEDGE_BASE -> PipelineSteps.SEARCH_PUBTATOR;
             case GENERATE_ALIGNED_OBJECTS -> PipelineSteps.BUILD_KNOWLEDGE_BASE;
+            case FIND_ROLES -> PipelineSteps.CONFIGURE_KNOWLEDGE_BASE;
             default -> null;
         };
     }

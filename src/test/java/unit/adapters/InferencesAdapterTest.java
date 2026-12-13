@@ -21,7 +21,6 @@ import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.models.pipeline_config.ExpertObjectConfig;
 import com.biopatternsg.infrastructure.adapters.out.repositories.InferencesAdapter;
 import com.biopatternsg.infrastructure.clients.InferencesRestClient;
-import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.PathwayInferenceRequest;
 import com.biopatternsg.infrastructure.dtos.PathwayInferenceResponse;
 import com.biopatternsg.infrastructure.session.SessionUtil;
@@ -41,27 +40,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class InferencesAdapterTest {
 
     static class FakeInferencesRestClient implements InferencesRestClient {
-        final AtomicBoolean findRolesCalled = new AtomicBoolean(false);
-        final AtomicReference<FindRolesRequest> capturedRequest = new AtomicReference<>();
         final AtomicReference<String> capturedUserId = new AtomicReference<>();
         final AtomicBoolean runPathwayInferenceCalled = new AtomicBoolean(false);
         final AtomicReference<PathwayInferenceRequest> capturedPathwayRequest = new AtomicReference<>();
         boolean shouldThrow = false;
         AtomicInteger callOrder;
         int executionOrder = -1;
-
-        @Override
-        public void findRoles(FindRolesRequest request, String userId) {
-            if (callOrder != null) {
-                executionOrder = callOrder.incrementAndGet();
-            }
-            findRolesCalled.set(true);
-            capturedRequest.set(request);
-            capturedUserId.set(userId);
-            if (shouldThrow) {
-                throw new RuntimeException("Inferences microservice error");
-            }
-        }
 
         @Override
         public PathwayInferenceResponse runPathwayInference(PathwayInferenceRequest request, String userId) {
@@ -103,113 +87,6 @@ class InferencesAdapterTest {
         sessionUtil.setContext(headers);
 
         adapter = new InferencesAdapter(restClient, sessionUtil);
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should invoke Inferences REST client with correct payload and userId")
-    void executeFindRoles_callsRestClientWithPayload() {
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-1")
-                .alignedExpertObjects(List.of("CYP7A1", "FXR"))
-                .build();
-
-        adapter.executeFindRoles(config);
-
-        assertTrue(restClient.findRolesCalled.get());
-        assertEquals("pipe-1", restClient.capturedRequest.get().pipelineId());
-        assertEquals(List.of("CYP7A1", "FXR"), restClient.capturedRequest.get().alignedObjects());
-        assertEquals("test-user-123", restClient.capturedUserId.get());
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should throw exception when Inferences REST client fails")
-    void executeFindRoles_restClientThrows_rethrowsException() {
-        restClient.shouldThrow = true;
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-error")
-                .alignedExpertObjects(List.of("TP53"))
-                .build();
-
-        assertThrows(RuntimeException.class, () -> adapter.executeFindRoles(config));
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should throw exception and not invoke REST client when userId is missing")
-    void executeFindRoles_missingUserId_throwsException() {
-        sessionUtil.setContext(new MultivaluedHashMap<>());
-
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-no-user")
-                .alignedExpertObjects(List.of("CYP7A1"))
-                .build();
-
-        assertThrows(IllegalStateException.class, () -> adapter.executeFindRoles(config));
-        assertFalse(restClient.findRolesCalled.get(), "REST client must not be invoked when userId is missing");
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should throw exception and not invoke REST client when session context is null")
-    void executeFindRoles_nullSessionContext_throwsException() {
-        sessionUtil.setContext(null);
-
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-null-ctx")
-                .alignedExpertObjects(List.of("CYP7A1"))
-                .build();
-
-        assertThrows(IllegalStateException.class, () -> adapter.executeFindRoles(config));
-        assertFalse(restClient.findRolesCalled.get());
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should throw exception and not invoke REST client when userId is blank")
-    void executeFindRoles_blankUserId_throwsException() {
-        MultivaluedMap<String, String> headers = new MultivaluedHashMap<>();
-        headers.putSingle("x-user-id", "   ");
-        sessionUtil.setContext(headers);
-
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-blank-user")
-                .alignedExpertObjects(List.of("CYP7A1"))
-                .build();
-
-        assertThrows(IllegalStateException.class, () -> adapter.executeFindRoles(config));
-        assertFalse(restClient.findRolesCalled.get());
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should fall back to ExpertObjects when alignedExpertObjects is null")
-    void executeFindRoles_nullAlignedExpertObjects_fallsBackToExpertObjects() {
-        ExpertObjectConfig eo1 = new ExpertObjectConfig();
-        eo1.setSymbol("IL6");
-        ExpertObjectConfig eo2 = new ExpertObjectConfig();
-        eo2.setSymbol("TNF");
-
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-fallback")
-                .alignedExpertObjects(null)
-                .expertObjects(List.of(eo1, eo2))
-                .build();
-
-        adapter.executeFindRoles(config);
-
-        assertTrue(restClient.findRolesCalled.get());
-        assertEquals(List.of("IL6", "TNF"), restClient.capturedRequest.get().alignedObjects());
-    }
-
-    @Test
-    @DisplayName("executeFindRoles should send empty list when both alignedExpertObjects and expertObjects are null")
-    void executeFindRoles_allNullObjects_sendsEmptyList() {
-        PipelineConfig config = PipelineConfig.builder()
-                .id("pipe-empty")
-                .alignedExpertObjects(null)
-                .expertObjects(null)
-                .build();
-
-        adapter.executeFindRoles(config);
-
-        assertTrue(restClient.findRolesCalled.get());
-        assertEquals(List.of(), restClient.capturedRequest.get().alignedObjects());
     }
 
     @Test

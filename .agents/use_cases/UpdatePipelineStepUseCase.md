@@ -16,9 +16,15 @@ Updates the execution status and metrics of a specific step (`PipelineSteps`) wi
 
 ## 2. Execution Flow
 
-1. Receives `pipelineId` and the `PipelineStatus` domain object (containing `step`, `status`, and `metrics`).
+1. Receives `pipelineId` and the `PipelineStatus` domain object (containing `step`, `status`, and `metrics`). Valid steps include `CONFIGURE_KNOWLEDGE_BASE` (`configure_knowledge_base`).
 2. Calls `PipelineService.updateStep(...)` to record the step status and metrics and persist the updated history.
-3. If `status == Status.COMPLETED`, invokes `PipelineStepOrchestrator.orchestrate(pipelineConfig, step)` to trigger the next corresponding phase across external microservices (`inferences`, `pubmed-integration`, etc.).
+3. If `status == Status.COMPLETED`, invokes `PipelineStepOrchestrator.orchestrate(pipelineConfig, step)` to execute ADR-001 state transitions, selective cascading resets, and asynchronous outbound triggers:
+   - `UPDATE_ALIGNED_OBJECTS` → sets `CONFIGURE_KNOWLEDGE_BASE` to `IN_PROGRESS`.
+   - `CONFIGURE_KNOWLEDGE_BASE` → resets `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS` to `PENDING`, sets `FIND_ROLES` to `IN_PROGRESS`, and invokes `TriggerPubmedIntegration.executeFindRoles(pipelineConfig)` (`POST /pubmed/find-roles`).
+   - `FIND_ROLES` → sets `UPDATE_BIOLOGICAL_OBJECTS` to `IN_PROGRESS`.
+   - `UPDATE_BIOLOGICAL_OBJECTS` → resets `INFER_PATHWAYS` to `PENDING` and sets `CONFIGURE_INFERENCES` to `IN_PROGRESS`.
+   - `CONFIGURE_INFERENCES` → resets `INFER_PATHWAYS` to `PENDING` and sets `SELECT_CLOSING_OBJECTS` to `IN_PROGRESS` (without triggering `FIND_ROLES` or mutating Knowledge Base steps).
+   - `SELECT_CLOSING_OBJECTS` / `INFER_PATHWAYS` → no automatic resets or triggers.
 4. Logs the step update completion.
 
 ---

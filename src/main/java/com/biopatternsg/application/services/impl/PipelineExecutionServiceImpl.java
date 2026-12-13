@@ -225,9 +225,10 @@ public class PipelineExecutionServiceImpl implements PipelineExecutionService {
             case BUILD_KNOWLEDGE_BASE -> "Build Knowledge Base Graph";
             case GENERATE_ALIGNED_OBJECTS -> "Generate Aligned Objects";
             case UPDATE_ALIGNED_OBJECTS -> "Update Aligned Objects";
-            case CONFIGURE_INFERENCES -> "Configure Inferences";
+            case CONFIGURE_KNOWLEDGE_BASE -> "Configure Knowledge Base";
             case FIND_ROLES -> "Find Biological Roles";
-            case UPDATE_BIOLOGICAL_OBJECTS -> "Update Biological Objects";
+            case UPDATE_BIOLOGICAL_OBJECTS -> "Verify Biological Roles";
+            case CONFIGURE_INFERENCES -> "Configure Inferences";
             case SELECT_CLOSING_OBJECTS -> "Select Closing Objects";
             case INFER_PATHWAYS -> "Infer Biological Pathways";
         };
@@ -246,9 +247,10 @@ public class PipelineExecutionServiceImpl implements PipelineExecutionService {
             case BUILD_KNOWLEDGE_BASE -> "Assembles the unified biological knowledge base network.";
             case GENERATE_ALIGNED_OBJECTS -> "Generates aligned objects and final output artifacts.";
             case UPDATE_ALIGNED_OBJECTS -> "Manual review and update of aligned biological objects.";
-            case CONFIGURE_INFERENCES -> "Configures biological restriction level for inference generation.";
+            case CONFIGURE_KNOWLEDGE_BASE -> "Configures biological restriction level for Knowledge Base curation.";
             case FIND_ROLES -> "Identifies biological roles and classifications for aligned entities.";
             case UPDATE_BIOLOGICAL_OBJECTS -> "Manual review and editing of biological roles and biotypes for entities.";
+            case CONFIGURE_INFERENCES -> "Configures pathway search depth and Prolog rules for start, intermediate, and end causal events.";
             case SELECT_CLOSING_OBJECTS -> "Selection of target closing objects to finalize inferred pathways.";
             case INFER_PATHWAYS -> "Executes SWI-Prolog reasoning engine to infer biological signaling pathways.";
         };
@@ -262,6 +264,7 @@ public class PipelineExecutionServiceImpl implements PipelineExecutionService {
             case EXPERT_OBJECTS, SEARCH_LEVELS -> "Cpu";
             case COMBINATIONS, SEARCH_PUBMED_IDS, SEARCH_PUBTATOR -> "FileText";
             case BUILD_KNOWLEDGE_BASE, CONFIGURE_INFERENCES, FIND_ROLES -> "Activity";
+            case CONFIGURE_KNOWLEDGE_BASE -> "SlidersHorizontal";
             case GENERATE_ALIGNED_OBJECTS, UPDATE_ALIGNED_OBJECTS, UPDATE_BIOLOGICAL_OBJECTS -> "FileText";
             case SELECT_CLOSING_OBJECTS -> "Target";
             case INFER_PATHWAYS -> "Activity";
