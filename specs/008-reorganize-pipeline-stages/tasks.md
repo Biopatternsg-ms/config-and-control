@@ -25,7 +25,7 @@ description: "Task list for Reorganización de Etapas y Orquestación del Pipeli
 
 **Purpose**: Verify the existing project compiles and passes baseline tests before modifying domain enums and orchestration flows.
 
-- [ ] T001 Verify baseline compilation and test suite pass using `./mvnw test` at repository root `pom.xml`
+- [X] T001 Verify baseline compilation and test suite pass using `./mvnw test` at repository root `pom.xml`
 
 ---
 
@@ -35,7 +35,7 @@ description: "Task list for Reorganización de Etapas y Orquestación del Pipeli
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T002 Reorganize `PipelineSteps` enum in `src/main/java/com/biopatternsg/domain/enums/PipelineSteps.java`: add `CONFIGURE_KNOWLEDGE_BASE("configure_knowledge_base", PipelineStage.PUBMED_INTEGRATION)` immediately after `UPDATE_ALIGNED_OBJECTS`, move `FIND_ROLES("find_roles", PipelineStage.PUBMED_INTEGRATION)` and `UPDATE_BIOLOGICAL_OBJECTS("update_biological_objects", PipelineStage.PUBMED_INTEGRATION)` from `PipelineStage.INFERENCES` to `PipelineStage.PUBMED_INTEGRATION`, and keep `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS` as the only 3 steps in `PipelineStage.INFERENCES` (17 steps total, `fromString` case-insensitive on name and value)
+- [X] T002 Reorganize `PipelineSteps` enum in `src/main/java/com/biopatternsg/domain/enums/PipelineSteps.java`: add `CONFIGURE_KNOWLEDGE_BASE("configure_knowledge_base", PipelineStage.PUBMED_INTEGRATION)` immediately after `UPDATE_ALIGNED_OBJECTS`, move `FIND_ROLES("find_roles", PipelineStage.PUBMED_INTEGRATION)` and `UPDATE_BIOLOGICAL_OBJECTS("update_biological_objects", PipelineStage.PUBMED_INTEGRATION)` from `PipelineStage.INFERENCES` to `PipelineStage.PUBMED_INTEGRATION`, and keep `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS` as the only 3 steps in `PipelineStage.INFERENCES` (17 steps total, `fromString` case-insensitive on name and value)
 
 **Checkpoint**: Foundation ready — `PipelineSteps` defines the 17 ordered steps and updated stage assignments; user story implementation can now begin.
 
@@ -49,12 +49,12 @@ description: "Task list for Reorganización de Etapas y Orquestación del Pipeli
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] Update step metadata in `src/main/java/com/biopatternsg/application/services/impl/PipelineExecutionServiceImpl.java`: add `CONFIGURE_KNOWLEDGE_BASE` with visible name `"Configure Knowledge Base"`, description `"Configures biological restriction level for Knowledge Base curation."`, and icon `"SlidersHorizontal"`; rename `UPDATE_BIOLOGICAL_OBJECTS` visible name to `"Verify Biological Roles"` (preserving id `"step-update_biological_objects"`); update `CONFIGURE_INFERENCES` description to `"Configures pathway search depth and Prolog rules for start, intermediate, and end causal events."`; preserve flat 17-step `ExperimentExecutionResponse` structure
+- [X] T003 [US1] Update step metadata in `src/main/java/com/biopatternsg/application/services/impl/PipelineExecutionServiceImpl.java`: add `CONFIGURE_KNOWLEDGE_BASE` with visible name `"Configure Knowledge Base"`, description `"Configures biological restriction level for Knowledge Base curation."`, and icon `"SlidersHorizontal"`; rename `UPDATE_BIOLOGICAL_OBJECTS` visible name to `"Verify Biological Roles"` (preserving id `"step-update_biological_objects"`); update `CONFIGURE_INFERENCES` description to `"Configures pathway search depth and Prolog rules for start, intermediate, and end causal events."`; preserve flat 17-step `ExperimentExecutionResponse` structure
 
 ### Tests for User Story 1
 
-- [ ] T004 [P] [US1] Update execution report unit tests in `src/test/java/unit/services/PipelineExecutionServiceTest.java` to assert all 17 flat steps in sequential order, `"Configure Knowledge Base"` metadata (`"SlidersHorizontal"` icon), `"Verify Biological Roles"` visible name on `step-update_biological_objects`, and updated `CONFIGURE_INFERENCES` description
-- [ ] T005 [P] [US1] Update unit tests in `src/test/java/unit/services/PipelineServiceTest.java` to verify `PipelineSteps.fromString("CONFIGURE_KNOWLEDGE_BASE")` and `PipelineSteps.fromString("configure_knowledge_base")` resolve to `PipelineSteps.CONFIGURE_KNOWLEDGE_BASE` and updating a pipeline step with `CONFIGURE_KNOWLEDGE_BASE` persists metrics properly
+- [X] T004 [P] [US1] Update execution report unit tests in `src/test/java/unit/services/PipelineExecutionServiceTest.java` to assert all 17 flat steps in sequential order, `"Configure Knowledge Base"` metadata (`"SlidersHorizontal"` icon), `"Verify Biological Roles"` visible name on `step-update_biological_objects`, and updated `CONFIGURE_INFERENCES` description
+- [X] T005 [P] [US1] Update unit tests in `src/test/java/unit/services/PipelineServiceTest.java` to verify `PipelineSteps.fromString("CONFIGURE_KNOWLEDGE_BASE")` and `PipelineSteps.fromString("configure_knowledge_base")` resolve to `PipelineSteps.CONFIGURE_KNOWLEDGE_BASE` and updating a pipeline step with `CONFIGURE_KNOWLEDGE_BASE` persists metrics properly
 
 **Checkpoint**: User Story 1 is independently functional and verifiable (MVP).
 
@@ -68,21 +68,21 @@ description: "Task list for Reorganización de Etapas y Orquestación del Pipeli
 
 ### Implementation for User Story 2
 
-- [ ] T006 [P] [US2] Add `void executeFindRoles(PipelineConfig pipelineConfig);` to outbound port `src/main/java/com/biopatternsg/domain/port/out/TriggerPubmedIntegration.java`
-- [ ] T007 [P] [US2] Remove `void executeFindRoles(PipelineConfig pipelineConfig);` from outbound port `src/main/java/com/biopatternsg/domain/port/out/TriggerInferences.java` (retaining `executeInferPathways`)
-- [ ] T008 [P] [US2] Add `@POST @Path("/pubmed/find-roles") void findRoles(FindRolesRequest request, @HeaderParam("x-user-id") String userId);` to REST client `src/main/java/com/biopatternsg/infrastructure/clients/PubmedRestClient.java`
-- [ ] T009 [P] [US2] Remove `@POST @Path("/inferences/find-roles")` `findRoles` method from REST client `src/main/java/com/biopatternsg/infrastructure/clients/InferencesRestClient.java` (retaining `runPathwayInference`)
-- [ ] T010 [US2] Implement `executeFindRoles(PipelineConfig pipelineConfig)` in `src/main/java/com/biopatternsg/infrastructure/adapters/out/repositories/PubmedIntegrationAdapter.java` (depends on T006, T008): validate non-blank `x-user-id` from `SessionUtil` (throwing `IllegalStateException` if missing/blank), resolve `alignedObjects` from `pipelineConfig.getAlignedExpertObjects()` with fallback via a private helper method extracting non-null `ExpertObjectConfig::getSymbol` from `pipelineConfig.getExpertObjects()`, and invoke `pubmedRestClient.findRoles(new FindRolesRequest(pipelineConfig.getId(), alignedObjects), userId)`
-- [ ] T011 [US2] Remove `executeFindRoles(PipelineConfig pipelineConfig)` and unused imports from `src/main/java/com/biopatternsg/infrastructure/adapters/out/repositories/InferencesAdapter.java` (depends on T007, T009)
-- [ ] T012 [US2] Update `orchestrate(PipelineConfig, PipelineSteps)` in `src/main/java/com/biopatternsg/application/services/impl/PipelineStepOrchestratorImpl.java` (depends on T006, T007): `UPDATE_ALIGNED_OBJECTS` → `CONFIGURE_KNOWLEDGE_BASE` `IN_PROGRESS`; `CONFIGURE_KNOWLEDGE_BASE` → reset `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, `INFER_PATHWAYS` to `PENDING`, set `FIND_ROLES` `IN_PROGRESS`, call `triggerPubmedIntegration.executeFindRoles(pipelineConfig)` (setting `FIND_ROLES` `FAILED` on exception); `FIND_ROLES` → `UPDATE_BIOLOGICAL_OBJECTS` `IN_PROGRESS`; `UPDATE_BIOLOGICAL_OBJECTS` → reset `INFER_PATHWAYS` `PENDING` and set `CONFIGURE_INFERENCES` `IN_PROGRESS`; `CONFIGURE_INFERENCES` → reset `INFER_PATHWAYS` `PENDING` and set `SELECT_CLOSING_OBJECTS` `IN_PROGRESS` (without calling `executeFindRoles` or modifying KB steps); `SELECT_CLOSING_OBJECTS` and `INFER_PATHWAYS` → log completion without resets or triggers
-- [ ] T013 [P] [US2] Update `execute(String pipelineId)` in `src/main/java/com/biopatternsg/application/usecase/RegenerateAlignedObjectsUseCase.java` to reset `UPDATE_ALIGNED_OBJECTS`, `CONFIGURE_KNOWLEDGE_BASE`, `FIND_ROLES`, `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS` to `Status.PENDING` before calling `triggerPubmedIntegration.executeGenerateAlignedObjects(pipeline)`
+- [X] T006 [P] [US2] Add `void executeFindRoles(PipelineConfig pipelineConfig);` to outbound port `src/main/java/com/biopatternsg/domain/port/out/TriggerPubmedIntegration.java`
+- [X] T007 [P] [US2] Remove `void executeFindRoles(PipelineConfig pipelineConfig);` from outbound port `src/main/java/com/biopatternsg/domain/port/out/TriggerInferences.java` (retaining `executeInferPathways`)
+- [X] T008 [P] [US2] Add `@POST @Path("/pubmed/find-roles") void findRoles(FindRolesRequest request, @HeaderParam("x-user-id") String userId);` to REST client `src/main/java/com/biopatternsg/infrastructure/clients/PubmedRestClient.java`
+- [X] T009 [P] [US2] Remove `@POST @Path("/inferences/find-roles")` `findRoles` method from REST client `src/main/java/com/biopatternsg/infrastructure/clients/InferencesRestClient.java` (retaining `runPathwayInference`)
+- [X] T010 [US2] Implement `executeFindRoles(PipelineConfig pipelineConfig)` in `src/main/java/com/biopatternsg/infrastructure/adapters/out/repositories/PubmedIntegrationAdapter.java` (depends on T006, T008): validate non-blank `x-user-id` from `SessionUtil` (throwing `IllegalStateException` if missing/blank), resolve `alignedObjects` from `pipelineConfig.getAlignedExpertObjects()` with fallback via a private helper method extracting non-null `ExpertObjectConfig::getSymbol` from `pipelineConfig.getExpertObjects()`, and invoke `pubmedRestClient.findRoles(new FindRolesRequest(pipelineConfig.getId(), alignedObjects), userId)`
+- [X] T011 [US2] Remove `executeFindRoles(PipelineConfig pipelineConfig)` and unused imports from `src/main/java/com/biopatternsg/infrastructure/adapters/out/repositories/InferencesAdapter.java` (depends on T007, T009)
+- [X] T012 [US2] Update `orchestrate(PipelineConfig, PipelineSteps)` in `src/main/java/com/biopatternsg/application/services/impl/PipelineStepOrchestratorImpl.java` (depends on T006, T007): `UPDATE_ALIGNED_OBJECTS` → `CONFIGURE_KNOWLEDGE_BASE` `IN_PROGRESS`; `CONFIGURE_KNOWLEDGE_BASE` → reset `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, `INFER_PATHWAYS` to `PENDING`, set `FIND_ROLES` `IN_PROGRESS`, call `triggerPubmedIntegration.executeFindRoles(pipelineConfig)` (setting `FIND_ROLES` `FAILED` on exception); `FIND_ROLES` → `UPDATE_BIOLOGICAL_OBJECTS` `IN_PROGRESS`; `UPDATE_BIOLOGICAL_OBJECTS` → reset `INFER_PATHWAYS` `PENDING` and set `CONFIGURE_INFERENCES` `IN_PROGRESS`; `CONFIGURE_INFERENCES` → reset `INFER_PATHWAYS` `PENDING` and set `SELECT_CLOSING_OBJECTS` `IN_PROGRESS` (without calling `executeFindRoles` or modifying KB steps); `SELECT_CLOSING_OBJECTS` and `INFER_PATHWAYS` → log completion without resets or triggers
+- [X] T013 [P] [US2] Update `execute(String pipelineId)` in `src/main/java/com/biopatternsg/application/usecase/RegenerateAlignedObjectsUseCase.java` to reset `UPDATE_ALIGNED_OBJECTS`, `CONFIGURE_KNOWLEDGE_BASE`, `FIND_ROLES`, `UPDATE_BIOLOGICAL_OBJECTS`, `CONFIGURE_INFERENCES`, `SELECT_CLOSING_OBJECTS`, and `INFER_PATHWAYS` to `Status.PENDING` before calling `triggerPubmedIntegration.executeGenerateAlignedObjects(pipeline)`
 
 ### Tests for User Story 2
 
-- [ ] T014 [P] [US2] Update `src/test/java/unit/adapters/InferencesAdapterTest.java` to remove `findRoles` test cases and `FakeInferencesRestClient.findRoles`, retaining all `executeInferPathways` tests
-- [ ] T015 [P] [US2] Create unit tests in `src/test/java/unit/adapters/PubmedIntegrationAdapterTest.java` verifying `executeFindRoles` calls `PubmedRestClient.findRoles` with `FindRolesRequest` and `x-user-id`, falls back to `expertObjects` symbols when `alignedExpertObjects` is empty, throws `IllegalStateException` when `x-user-id` is missing/blank, and propagates client errors
-- [ ] T016 [US2] Update `src/test/java/unit/services/PipelineStepOrchestratorTest.java` (depends on T012) to align fakes with updated `TriggerPubmedIntegration`/`TriggerInferences` interfaces and verify all ADR-001 transitions, cascading resets, `executeFindRoles` dispatch on `CONFIGURE_KNOWLEDGE_BASE`, failure handling (`FIND_ROLES` → `FAILED`), and absence of `executeFindRoles` or KB mutations on `CONFIGURE_INFERENCES`
-- [ ] T017 [P] [US2] Create unit tests in `src/test/java/unit/usecase/RegenerateAlignedObjectsUseCaseTest.java` verifying that `execute(pipelineId)` resets all 7 steps (`UPDATE_ALIGNED_OBJECTS` through `INFER_PATHWAYS`) to `Status.PENDING` before invoking `triggerPubmedIntegration.executeGenerateAlignedObjects` and throws `UnprocessableEntityException` when pipeline does not exist
+- [X] T014 [P] [US2] Update `src/test/java/unit/adapters/InferencesAdapterTest.java` to remove `findRoles` test cases and `FakeInferencesRestClient.findRoles`, retaining all `executeInferPathways` tests
+- [X] T015 [P] [US2] Create unit tests in `src/test/java/unit/adapters/PubmedIntegrationAdapterTest.java` verifying `executeFindRoles` calls `PubmedRestClient.findRoles` with `FindRolesRequest` and `x-user-id`, falls back to `expertObjects` symbols when `alignedExpertObjects` is empty, throws `IllegalStateException` when `x-user-id` is missing/blank, and propagates client errors
+- [X] T016 [US2] Update `src/test/java/unit/services/PipelineStepOrchestratorTest.java` (depends on T012) to align fakes with updated `TriggerPubmedIntegration`/`TriggerInferences` interfaces and verify all ADR-001 transitions, cascading resets, `executeFindRoles` dispatch on `CONFIGURE_KNOWLEDGE_BASE`, failure handling (`FIND_ROLES` → `FAILED`), and absence of `executeFindRoles` or KB mutations on `CONFIGURE_INFERENCES`
+- [X] T017 [P] [US2] Create unit tests in `src/test/java/unit/usecase/RegenerateAlignedObjectsUseCaseTest.java` verifying that `execute(pipelineId)` resets all 7 steps (`UPDATE_ALIGNED_OBJECTS` through `INFER_PATHWAYS`) to `Status.PENDING` before invoking `triggerPubmedIntegration.executeGenerateAlignedObjects` and throws `UnprocessableEntityException` when pipeline does not exist
 
 **Checkpoint**: User Stories 1 and 2 are both independently functional and verified.
 
@@ -96,13 +96,13 @@ description: "Task list for Reorganización de Etapas y Orquestación del Pipeli
 
 ### Implementation for User Story 3
 
-- [ ] T018 [P] [US3] Add `case FIND_ROLES -> PipelineSteps.CONFIGURE_KNOWLEDGE_BASE;` to `resolvePreviousStep(PipelineSteps)` in `src/main/java/com/biopatternsg/application/services/impl/PipelineStepOrchestratorImpl.java`
-- [ ] T019 [P] [US3] Add `PipelineSteps.FIND_ROLES` to `PUBMED_STEPS` in `src/main/java/com/biopatternsg/application/usecase/ResumePipelineUseCase.java`
+- [X] T018 [P] [US3] Add `case FIND_ROLES -> PipelineSteps.CONFIGURE_KNOWLEDGE_BASE;` to `resolvePreviousStep(PipelineSteps)` in `src/main/java/com/biopatternsg/application/services/impl/PipelineStepOrchestratorImpl.java`
+- [X] T019 [P] [US3] Add `PipelineSteps.FIND_ROLES` to `PUBMED_STEPS` in `src/main/java/com/biopatternsg/application/usecase/ResumePipelineUseCase.java`
 
 ### Tests for User Story 3
 
-- [ ] T020 [P] [US3] Add test cases in `src/test/java/unit/services/PipelineStepOrchestratorTest.java` verifying `resumePipeline` for `MicroService.PUBMED_INTEGRATION` with step `FIND_ROLES` resolves `CONFIGURE_KNOWLEDGE_BASE` and invokes `triggerPubmedIntegration.executeFindRoles`
-- [ ] T021 [P] [US3] Update `src/test/java/unit/usecase/ResumePipelineUseCaseTest.java` to verify `PUBMED_STEPS` includes `PipelineSteps.FIND_ROLES` and resumes pipelines stalled in `FIND_ROLES` (`IN_PROGRESS`) while ignoring `COMPLETED`/`PENDING`
+- [X] T020 [P] [US3] Add test cases in `src/test/java/unit/services/PipelineStepOrchestratorTest.java` verifying `resumePipeline` for `MicroService.PUBMED_INTEGRATION` with step `FIND_ROLES` resolves `CONFIGURE_KNOWLEDGE_BASE` and invokes `triggerPubmedIntegration.executeFindRoles`
+- [X] T021 [P] [US3] Update `src/test/java/unit/usecase/ResumePipelineUseCaseTest.java` to verify `PUBMED_STEPS` includes `PipelineSteps.FIND_ROLES` and resumes pipelines stalled in `FIND_ROLES` (`IN_PROGRESS`) while ignoring `COMPLETED`/`PENDING`
 
 **Checkpoint**: All 3 user stories are independently functional and tested.
 
@@ -112,11 +112,11 @@ description: "Task list for Reorganización de Etapas y Orquestación del Pipeli
 
 **Purpose**: Mandatory synchronous English documentation updates (Constitution Principle IV) and final quality gate verification (Constitution Principle VI).
 
-- [ ] T022 [P] Update English use case documentation in `.agents/use_cases/UpdatePipelineStepUseCase.md` with the new ADR-001 state machine transitions, `CONFIGURE_KNOWLEDGE_BASE`, selective reset policies, and `TriggerPubmedIntegration.executeFindRoles` outbound call
-- [ ] T023 [P] Update English use case documentation in `.agents/use_cases/GetPipelineExecutionUseCase.md` to reflect the 17-step flat execution report order and updated step labels/descriptions/icons
-- [ ] T024 [P] Update English use case documentation in `.agents/use_cases/ResumePipelineUseCase.md` to document `FIND_ROLES` in `PUBMED_STEPS` and `resolvePreviousStep(FIND_ROLES) -> CONFIGURE_KNOWLEDGE_BASE`
-- [ ] T025 [P] Update English use case documentation in `.agents/use_cases/RegenerateAlignedObjectsUseCase.md` to document the 7-step cascading reset (`UPDATE_ALIGNED_OBJECTS` through `INFER_PATHWAYS`)
-- [ ] T026 Run full build, unit tests, `ArchitectureLayerTest`, and `DocumentationGovernanceTest` via `./mvnw clean compile && ./mvnw test` and verify all checks in `specs/008-reorganize-pipeline-stages/quickstart.md`
+- [X] T022 [P] Update English use case documentation in `.agents/use_cases/UpdatePipelineStepUseCase.md` with the new ADR-001 state machine transitions, `CONFIGURE_KNOWLEDGE_BASE`, selective reset policies, and `TriggerPubmedIntegration.executeFindRoles` outbound call
+- [X] T023 [P] Update English use case documentation in `.agents/use_cases/GetPipelineExecutionUseCase.md` to reflect the 17-step flat execution report order and updated step labels/descriptions/icons
+- [X] T024 [P] Update English use case documentation in `.agents/use_cases/ResumePipelineUseCase.md` to document `FIND_ROLES` in `PUBMED_STEPS` and `resolvePreviousStep(FIND_ROLES) -> CONFIGURE_KNOWLEDGE_BASE`
+- [X] T025 [P] Update English use case documentation in `.agents/use_cases/RegenerateAlignedObjectsUseCase.md` to document the 7-step cascading reset (`UPDATE_ALIGNED_OBJECTS` through `INFER_PATHWAYS`)
+- [X] T026 Run full build, unit tests, `ArchitectureLayerTest`, and `DocumentationGovernanceTest` via `./mvnw clean compile && ./mvnw test` and verify all checks in `specs/008-reorganize-pipeline-stages/quickstart.md`
 
 ---
 
