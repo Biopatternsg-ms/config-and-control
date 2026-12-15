@@ -18,24 +18,14 @@ package com.biopatternsg.infrastructure.mongo_db.repositories;
 import com.biopatternsg.domain.models.ReportFormat;
 import com.biopatternsg.domain.models.UserConfig;
 import com.biopatternsg.infrastructure.mongo_db.collections.UserCollection;
-import io.quarkus.mongodb.panache.PanacheMongoRepository;
+import io.quarkus.mongodb.panache.PanacheMongoRepositoryBase;
 import io.quarkus.panache.common.Parameters;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import org.bson.Document;
 
 @ApplicationScoped
-public class UserRepositoryDB implements PanacheMongoRepository<UserCollection> {
-
-    public UserCollection findByKeycloakId(String keycloakId){
-        UserCollection user = find("{'identityProviderId': :keycloakId}",
-                Parameters.with("keycloakId", keycloakId))
-                .firstResult();
-        if (user == null) {
-            user = findUsername(keycloakId);
-        }
-        return user;
-    }
+public class UserRepositoryDB implements PanacheMongoRepositoryBase<UserCollection, String> {
 
     public UserCollection findUsername(String username) {
         return find("{'username': :username}",

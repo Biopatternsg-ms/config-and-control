@@ -33,8 +33,8 @@ public record UserKeycloakResponse(
         String lastName,
         @JsonProperty("enabled")
         boolean enabled,
-        //@JsonProperty("createdTimestamp")
-        //long createdAt,
+        @JsonProperty("createdTimestamp")
+        Long createdTimestamp,
         @JsonProperty("totp")
         boolean totp,
         @JsonProperty("emailVerified")
