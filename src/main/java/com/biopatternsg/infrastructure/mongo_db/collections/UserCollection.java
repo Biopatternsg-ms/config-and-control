@@ -15,9 +15,10 @@
  */
 package com.biopatternsg.infrastructure.mongo_db.collections;
 
-import io.quarkus.mongodb.panache.PanacheMongoEntity;
+import io.quarkus.mongodb.panache.PanacheMongoEntityBase;
 import io.quarkus.mongodb.panache.common.MongoEntity;
 import lombok.*;
+import org.bson.codecs.pojo.annotations.BsonId;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -25,11 +26,13 @@ import lombok.*;
 @Setter
 @Builder
 @MongoEntity(collection = "user")
-public class UserCollection extends PanacheMongoEntity {
+public class UserCollection extends PanacheMongoEntityBase {
 
-    private String identityProviderId;
+    @BsonId
+    private String id;
     private String username;
     private String firstName;
     private String lastName;
     private boolean enabled;
+    private int createdAt;
 }

@@ -25,7 +25,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @ApplicationScoped
@@ -39,25 +42,28 @@ public class UserManagementUseCase implements UserManagement {
     public void register(UserConfig userConfig) {
 
         String userId = keycloakRepository.register(userConfig);
-        userConfig.setIdentityProviderId(userId);
+        if (!hasValidId(userId)) {
+            throw new IllegalArgumentException("Keycloak user id must not be null or blank");
+        }
+        userConfig.setId(userId);
+        ensureCreatedAt(userConfig);
         userRepository.create(userConfig);
 
         keycloakRepository.sendEmail(userId, List.of("VERIFY_EMAIL"));
     }
 
     @Override
-    public void syncUsers(){
+    public void syncUsers() {
         var keycloakList = keycloakRepository.listUsers(UserConfig.builder().build());
         var apiRestList = userRepository.list(UserConfig.builder().build(), 0, 0).list();
 
-        var apiRestIds = apiRestList.stream()
-                .map(UserConfig::getIdentityProviderId)
-                .collect(java.util.stream.Collectors.toSet());
+        Set<String> existingIds = apiRestList.stream()
+                .map(UserConfig::getId)
+                .filter(this::hasValidId)
+                .collect(Collectors.toSet());
 
         for (UserConfig keycloakUser : keycloakList) {
-            if (!apiRestIds.contains(keycloakUser.getId())) {
-                userRepository.create(keycloakUser);
-            }
+            syncMissingUser(keycloakUser, existingIds);
         }
     }
 
@@ -67,10 +73,10 @@ public class UserManagementUseCase implements UserManagement {
     }
 
     @Override
-    public void recoveryPassword(String email){
+    public void recoveryPassword(String email) {
         var user = userRepository.find(email);
-        if(user != null){
-            keycloakRepository.sendEmail(user.getIdentityProviderId(), List.of("UPDATE_PASSWORD"));
+        if (user != null) {
+            keycloakRepository.sendEmail(user.getId(), List.of("UPDATE_PASSWORD"));
         }
     }
 
@@ -83,7 +89,7 @@ public class UserManagementUseCase implements UserManagement {
         }
 
         user.setEnabled(enabled);
-        keycloakRepository.updateEnabled(user.getIdentityProviderId(), enabled);
+        keycloakRepository.updateEnabled(user.getId(), enabled);
         userRepository.update(user);
 
         return user;
@@ -93,13 +99,40 @@ public class UserManagementUseCase implements UserManagement {
     public void processEmailVerification(String keycloakId) {
 
         log.info("Processing email verification in database for keycloakId: {}", keycloakId);
-        var user = userRepository.findByKeycloakId(keycloakId);
+        var user = findUserByIdOrUsername(keycloakId);
         if (user != null) {
             user.setEnabled(true);
             userRepository.update(user);
-            log.info("User {} (keycloakId: {}) successfully marked as enabled", user.getUsername(), keycloakId);
+            log.info("User {} (keycloakId: {}) successfully marked as enabled", user.getUsername(), user.getId());
         } else {
             log.warn("No user found in database with keycloakId: {}", keycloakId);
         }
+    }
+
+    private void syncMissingUser(UserConfig keycloakUser, Set<String> existingIds) {
+        if (keycloakUser == null || !hasValidId(keycloakUser.getId()) || existingIds.contains(keycloakUser.getId())) {
+            return;
+        }
+        ensureCreatedAt(keycloakUser);
+        userRepository.create(keycloakUser);
+        existingIds.add(keycloakUser.getId());
+    }
+
+    private UserConfig findUserByIdOrUsername(String identifier) {
+        var user = userRepository.findById(identifier);
+        if (user == null) {
+            user = userRepository.find(identifier);
+        }
+        return user;
+    }
+
+    private void ensureCreatedAt(UserConfig userConfig) {
+        if (userConfig.getCreatedAt() <= 0) {
+            userConfig.setCreatedAt((int) Instant.now().getEpochSecond());
+        }
+    }
+
+    private boolean hasValidId(String id) {
+        return id != null && !id.isBlank();
     }
 }

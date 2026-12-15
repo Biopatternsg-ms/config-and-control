@@ -19,15 +19,16 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @AllArgsConstructor
 @Getter
 @Setter
 @Builder
+@ToString
 public class UserConfig {
 
     private String id;
-    private String identityProviderId;
     private String firstName;
     private String lastName;
     private String username;

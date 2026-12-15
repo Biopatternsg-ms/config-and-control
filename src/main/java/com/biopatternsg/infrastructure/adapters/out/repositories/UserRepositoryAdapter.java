@@ -22,57 +22,57 @@ import com.biopatternsg.infrastructure.adapters.mappers.UserMapper;
 import com.biopatternsg.infrastructure.mongo_db.collections.UserCollection;
 import com.biopatternsg.infrastructure.mongo_db.repositories.UserRepositoryDB;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-import jakarta.ws.rs.core.Response;
-import org.bson.types.ObjectId;
+import lombok.RequiredArgsConstructor;
+
+import java.time.Instant;
 
 @ApplicationScoped
+@RequiredArgsConstructor
 public class UserRepositoryAdapter implements UserRepository {
 
-    @Inject
-    UserRepositoryDB userRepositoryDB;
+    private final UserRepositoryDB userRepositoryDB;
 
     @Override
     public void create(UserConfig userConfig) {
-
+        requireValidId(userConfig);
+        if (userConfig.getCreatedAt() <= 0) {
+            userConfig.setCreatedAt((int) Instant.now().getEpochSecond());
+        }
         UserCollection userCollection = UserMapper.modelToCollection(userConfig);
         userRepositoryDB.persistOrUpdate(userCollection);
-        Response.ok().build();
     }
 
     @Override
-    public UserConfig find(String username){
-
+    public UserConfig find(String username) {
         var userCollection = userRepositoryDB.findUsername(username);
         return UserMapper.collectionToModel(userCollection);
     }
 
     @Override
     public UserConfig findById(String id) {
-
-        var userCollection = userRepositoryDB.findById(new ObjectId(id));
-        return UserMapper.collectionToModel(userCollection);
-    }
-
-    @Override
-    public UserConfig findByKeycloakId(String keycloakId) {
-
-        var userCollection = userRepositoryDB.findByKeycloakId(keycloakId);
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        var userCollection = userRepositoryDB.findById(id);
         return UserMapper.collectionToModel(userCollection);
     }
 
     @Override
     public void update(UserConfig userConfig) {
-
+        requireValidId(userConfig);
         UserCollection userCollection = UserMapper.modelToCollection(userConfig);
-        userCollection.id = new ObjectId(userConfig.getId());
         userRepositoryDB.persistOrUpdate(userCollection);
     }
 
     @Override
     public ReportFormat<UserConfig> list(UserConfig filters, int page, int size) {
-
         var reportCollection = userRepositoryDB.findByFilters(filters, page, size);
         return UserMapper.toDomainReport(reportCollection);
+    }
+
+    private void requireValidId(UserConfig userConfig) {
+        if (userConfig == null || userConfig.getId() == null || userConfig.getId().isBlank()) {
+            throw new IllegalArgumentException("User id (Keycloak ID) must not be null or blank");
+        }
     }
 }

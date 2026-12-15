@@ -22,7 +22,6 @@ import com.biopatternsg.infrastructure.dtos.UserRequest;
 import com.biopatternsg.infrastructure.dtos.UserResponse;
 import com.biopatternsg.infrastructure.dtos.keycloak.UserKeycloakResponse;
 import com.biopatternsg.infrastructure.mongo_db.collections.UserCollection;
-import org.bson.types.ObjectId;
 
 import java.util.List;
 
@@ -60,29 +59,25 @@ public final class UserMapper {
 
     public static UserCollection modelToCollection(UserConfig userConfig) {
         if (userConfig == null) return null;
-        var collection = UserCollection.builder()
-                .identityProviderId(userConfig.getIdentityProviderId())
+        return UserCollection.builder()
+                .id(userConfig.getId())
                 .username(userConfig.getUsername())
                 .firstName(userConfig.getFirstName())
                 .lastName(userConfig.getLastName())
                 .enabled(userConfig.isEnabled())
+                .createdAt(userConfig.getCreatedAt())
                 .build();
-        if (userConfig.getId() != null && ObjectId.isValid(userConfig.getId())) {
-            collection.id = new ObjectId(userConfig.getId());
-        }
-        return collection;
     }
 
     public static UserConfig collectionToModel(UserCollection collection) {
         if (collection == null) return null;
         return UserConfig.builder()
-                .id(collection.id != null ? collection.id.toString() : null)
-                .identityProviderId(collection.getIdentityProviderId())
+                .id(collection.getId())
                 .username(collection.getUsername())
                 .firstName(collection.getFirstName())
                 .lastName(collection.getLastName())
                 .enabled(collection.isEnabled())
-                .createdAt(collection.id != null ? collection.id.getTimestamp() : 0)
+                .createdAt(collection.getCreatedAt())
                 .build();
     }
 
@@ -99,12 +94,20 @@ public final class UserMapper {
     public static UserConfig keycloakToModel(UserKeycloakResponse userKeycloakResponse) {
         if (userKeycloakResponse == null) return null;
         return UserConfig.builder()
-                .identityProviderId(userKeycloakResponse.id())
+                .id(userKeycloakResponse.id())
                 .username(userKeycloakResponse.username())
                 .firstName(userKeycloakResponse.firstName())
                 .lastName(userKeycloakResponse.lastName())
                 .enabled(userKeycloakResponse.enabled())
+                .createdAt(toUnixSeconds(userKeycloakResponse.createdTimestamp()))
                 .build();
+    }
+
+    private static int toUnixSeconds(Long epochMillis) {
+        if (epochMillis == null || epochMillis <= 0L) {
+            return 0;
+        }
+        return (int) (epochMillis / 1000L);
     }
 
     public static List<UserConfig> keycloakToModelList(List<UserKeycloakResponse> identifiersList) {

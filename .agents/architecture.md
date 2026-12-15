@@ -148,7 +148,7 @@ Ubicación: `com.biopatternsg.application.usecase.*` (Catálogo e índice genera
   - `NetworkCollection`: Almacena redes biológicas.
   - `PipelineConfigCollection`: Almacena las especificaciones de pipelines.
   - `PipelineExecutionCollection`: Almacena el historial y estado de ejecuciones.
-  - `UserCollection`: Información complementaria local del usuario.
+  - `UserCollection`: Información complementaria local del usuario (utiliza el ID de Keycloak como clave primaria `_id` y persiste `createdAt` en segundos Unix).
 
 ---
 
