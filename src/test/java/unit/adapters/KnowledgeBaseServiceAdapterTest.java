@@ -17,8 +17,8 @@ package unit.adapters;
 
 import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.models.pipeline_config.ExpertObjectConfig;
-import com.biopatternsg.infrastructure.adapters.out.repositories.PubmedIntegrationAdapter;
-import com.biopatternsg.infrastructure.clients.PubmedRestClient;
+import com.biopatternsg.infrastructure.adapters.out.repositories.KnowledgeBaseServiceAdapter;
+import com.biopatternsg.infrastructure.clients.KnowledgeBaseServiceRestClient;
 import com.biopatternsg.infrastructure.dtos.BuildPairsRequest;
 import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.GenerateAlignedObjectsRequest;
@@ -38,9 +38,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class PubmedIntegrationAdapterTest {
+class KnowledgeBaseServiceAdapterTest {
 
-    static class FakePubmedRestClient implements PubmedRestClient {
+    static class FakeKnowledgeBaseServiceRestClient implements KnowledgeBaseServiceRestClient {
         final AtomicBoolean findRolesCalled = new AtomicBoolean(false);
         final AtomicReference<FindRolesRequest> capturedFindRolesRequest = new AtomicReference<>();
         final AtomicReference<String> capturedUserId = new AtomicReference<>();
@@ -72,29 +72,29 @@ class PubmedIntegrationAdapterTest {
             capturedFindRolesRequest.set(request);
             capturedUserId.set(userId);
             if (shouldThrow) {
-                throw new RuntimeException("PubMed integration microservice error");
+                throw new RuntimeException("Knowledge Base Service microservice error");
             }
         }
     }
 
-    private FakePubmedRestClient restClient;
+    private FakeKnowledgeBaseServiceRestClient restClient;
     private SessionUtil sessionUtil;
-    private PubmedIntegrationAdapter adapter;
+    private KnowledgeBaseServiceAdapter adapter;
 
     @BeforeEach
     void setUp() {
-        restClient = new FakePubmedRestClient();
+        restClient = new FakeKnowledgeBaseServiceRestClient();
         sessionUtil = new SessionUtil();
         MultivaluedMap<String, String> headers = new MultivaluedHashMap<>();
         headers.putSingle("x-user-id", "test-user-123");
         sessionUtil.setContext(headers);
 
-        adapter = new PubmedIntegrationAdapter(restClient, sessionUtil);
+        adapter = new KnowledgeBaseServiceAdapter(restClient, sessionUtil);
     }
 
     @Test
-    @DisplayName("executeFindRoles should invoke PubmedRestClient.findRoles with pipelineId, alignedObjects and x-user-id")
-    void executeFindRoles_callsPubmedRestClient() {
+    @DisplayName("executeFindRoles should invoke KnowledgeBaseServiceRestClient.findRoles with pipelineId, alignedObjects and x-user-id")
+    void executeFindRoles_callsKnowledgeBaseServiceRestClient() {
         PipelineConfig config = PipelineConfig.builder()
                 .id("pipe-1")
                 .alignedExpertObjects(List.of("CYP7A1", "FXR"))
@@ -149,7 +149,7 @@ class PubmedIntegrationAdapterTest {
     }
 
     @Test
-    @DisplayName("executeFindRoles should propagate runtime exception when PubMed REST client fails")
+    @DisplayName("executeFindRoles should propagate runtime exception when Knowledge Base Service REST client fails")
     void executeFindRoles_restClientFails_propagatesException() {
         restClient.shouldThrow = true;
         PipelineConfig config = PipelineConfig.builder()

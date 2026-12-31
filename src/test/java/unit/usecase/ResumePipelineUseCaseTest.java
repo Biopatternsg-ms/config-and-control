@@ -136,7 +136,7 @@ class ResumePipelineUseCaseTest {
         @Override
         public void orchestrate(PipelineConfig pipelineConfig, PipelineSteps step) {
             if (idsToFail.contains(pipelineConfig.getId())) {
-                throw new RuntimeException("PubMed orchestrator step execution failure");
+                throw new RuntimeException("Knowledge Base Service orchestrator step execution failure");
             }
             orchestratedSteps.put(pipelineConfig.getId(), step);
         }
@@ -144,7 +144,7 @@ class ResumePipelineUseCaseTest {
         @Override
         public void resumePipeline(PipelineConfig pipeline, String userId, MicroService microService) {
             if (idsToFail.contains(pipeline.getId())) {
-                throw new RuntimeException("PubMed orchestrator step execution failure");
+                throw new RuntimeException("Knowledge Base Service orchestrator step execution failure");
             }
             if (microService == MicroService.SEARCH_BIOLOGICAL_OBJECTS) {
                 biologicalObjectRepository.launchConsole(pipeline, userId);
@@ -300,23 +300,23 @@ class ResumePipelineUseCaseTest {
     }
 
     @Test
-    @DisplayName("PUBMED_INTEGRATION: should map all PubMed steps including FIND_ROLES to their respective predecessors")
-    void execute_pubmedIntegration_allStepsMapped() {
-        NetworkConfig net = NetworkConfig.builder().id("net-pm").userId("pm-user-456").build();
-        networkRepository.networks.put("net-pm", net);
+    @DisplayName("KNOWLEDGE_BASE_SERVICE: should map all knowledge base steps including FIND_ROLES to their respective predecessors")
+    void execute_knowledgeBaseService_allStepsMapped() {
+        NetworkConfig net = NetworkConfig.builder().id("net-kb").userId("kb-user-456").build();
+        networkRepository.networks.put("net-kb", net);
 
-        PipelineConfig p5 = PipelineConfig.builder().id("pipe-5").networkId("net-pm").step(PipelineSteps.COMBINATIONS).build();
-        PipelineConfig p6 = PipelineConfig.builder().id("pipe-6").networkId("net-pm").step(PipelineSteps.SEARCH_PUBMED_IDS).build();
-        PipelineConfig p7 = PipelineConfig.builder().id("pipe-7").networkId("net-pm").step(PipelineSteps.SEARCH_PUBTATOR).build();
-        PipelineConfig p8 = PipelineConfig.builder().id("pipe-8").networkId("net-pm").step(PipelineSteps.BUILD_KNOWLEDGE_BASE).build();
-        PipelineConfig p9 = PipelineConfig.builder().id("pipe-9").networkId("net-pm").step(PipelineSteps.GENERATE_ALIGNED_OBJECTS).build();
-        PipelineConfig p10 = PipelineConfig.builder().id("pipe-10").networkId("net-pm").step(PipelineSteps.FIND_ROLES).build();
+        PipelineConfig p5 = PipelineConfig.builder().id("pipe-5").networkId("net-kb").step(PipelineSteps.COMBINATIONS).build();
+        PipelineConfig p6 = PipelineConfig.builder().id("pipe-6").networkId("net-kb").step(PipelineSteps.SEARCH_PUBMED_IDS).build();
+        PipelineConfig p7 = PipelineConfig.builder().id("pipe-7").networkId("net-kb").step(PipelineSteps.SEARCH_PUBTATOR).build();
+        PipelineConfig p8 = PipelineConfig.builder().id("pipe-8").networkId("net-kb").step(PipelineSteps.BUILD_KNOWLEDGE_BASE).build();
+        PipelineConfig p9 = PipelineConfig.builder().id("pipe-9").networkId("net-kb").step(PipelineSteps.GENERATE_ALIGNED_OBJECTS).build();
+        PipelineConfig p10 = PipelineConfig.builder().id("pipe-10").networkId("net-kb").step(PipelineSteps.FIND_ROLES).build();
 
         pipelineRepository.inProgressPipelinesToReturn = List.of(p5, p6, p7, p8, p9, p10);
 
-        PipelineResumeSummary summary = useCase.execute(MicroService.PUBMED_INTEGRATION);
+        PipelineResumeSummary summary = useCase.execute(MicroService.KNOWLEDGE_BASE_SERVICE);
 
-        assertEquals(MicroService.PUBMED_INTEGRATION, summary.getMicroService());
+        assertEquals(MicroService.KNOWLEDGE_BASE_SERVICE, summary.getMicroService());
         assertEquals(6, summary.getTotalFound());
         assertEquals(6, summary.getResumedCount());
         assertEquals(0, summary.getFailedCount());
@@ -339,24 +339,24 @@ class ResumePipelineUseCaseTest {
     }
 
     @Test
-    @DisplayName("PUBMED_INTEGRATION: should be resilient when orchestrate throws exception")
-    void execute_pubmedIntegration_orchestrateThrows_resilientBatch() {
-        NetworkConfig net = NetworkConfig.builder().id("net-pm").userId("user-pm").build();
-        networkRepository.networks.put("net-pm", net);
+    @DisplayName("KNOWLEDGE_BASE_SERVICE: should be resilient when orchestrate throws exception")
+    void execute_knowledgeBaseService_orchestrateThrows_resilientBatch() {
+        NetworkConfig net = NetworkConfig.builder().id("net-kb").userId("user-kb").build();
+        networkRepository.networks.put("net-kb", net);
 
-        PipelineConfig pErr = PipelineConfig.builder().id("pipe-err").networkId("net-pm").step(PipelineSteps.COMBINATIONS).build();
-        PipelineConfig pOk = PipelineConfig.builder().id("pipe-ok").networkId("net-pm").step(PipelineSteps.SEARCH_PUBMED_IDS).build();
+        PipelineConfig pErr = PipelineConfig.builder().id("pipe-err").networkId("net-kb").step(PipelineSteps.COMBINATIONS).build();
+        PipelineConfig pOk = PipelineConfig.builder().id("pipe-ok").networkId("net-kb").step(PipelineSteps.SEARCH_PUBMED_IDS).build();
 
         pipelineStepOrchestrator.idsToFail.add("pipe-err");
         pipelineRepository.inProgressPipelinesToReturn = List.of(pErr, pOk);
 
-        PipelineResumeSummary summary = useCase.execute(MicroService.PUBMED_INTEGRATION);
+        PipelineResumeSummary summary = useCase.execute(MicroService.KNOWLEDGE_BASE_SERVICE);
 
         assertEquals(2, summary.getTotalFound());
         assertEquals(1, summary.getResumedCount());
         assertEquals(1, summary.getFailedCount());
         assertEquals(List.of("pipe-ok"), summary.getResumedPipelineIds());
         assertEquals(List.of("pipe-err"), summary.getFailedPipelineIds());
-        assertTrue(summary.getErrors().get("pipe-err").contains("PubMed orchestrator step execution failure"));
+        assertTrue(summary.getErrors().get("pipe-err").contains("Knowledge Base Service orchestrator step execution failure"));
     }
 }

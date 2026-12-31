@@ -235,28 +235,28 @@ class PipelineControllerTest {
     }
 
     @Test
-    @DisplayName("resume should return HTTP 200 with PipelineResumeResponse when request is valid for PUBMED_INTEGRATION")
-    void resume_successfulPubmedIntegration() {
+    @DisplayName("resume should return HTTP 200 with PipelineResumeResponse when request is valid for KNOWLEDGE_BASE_SERVICE")
+    void resume_successfulKnowledgeBaseService() {
         fakeResumePipeline.summaryToReturn = PipelineResumeSummary.builder()
-                .microService(MicroService.PUBMED_INTEGRATION)
+                .microService(MicroService.KNOWLEDGE_BASE_SERVICE)
                 .totalFound(1)
                 .resumedCount(1)
                 .failedCount(0)
-                .resumedPipelineIds(List.of("pipe-pm-1"))
+                .resumedPipelineIds(List.of("pipe-kb-1"))
                 .failedPipelineIds(List.of())
                 .errors(Map.of())
                 .build();
 
-        ResumePipelineRequest request = new ResumePipelineRequest(MicroService.PUBMED_INTEGRATION);
+        ResumePipelineRequest request = new ResumePipelineRequest(MicroService.KNOWLEDGE_BASE_SERVICE);
         Response response = controller.resume(request);
 
         assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
         assertTrue(response.getEntity() instanceof PipelineResumeResponse);
 
         PipelineResumeResponse body = (PipelineResumeResponse) response.getEntity();
-        assertEquals(MicroService.PUBMED_INTEGRATION, body.microService());
+        assertEquals(MicroService.KNOWLEDGE_BASE_SERVICE, body.microService());
         assertEquals(1, body.totalFound());
         assertEquals(1, body.resumedCount());
-        assertEquals(MicroService.PUBMED_INTEGRATION, fakeResumePipeline.capturedService);
+        assertEquals(MicroService.KNOWLEDGE_BASE_SERVICE, fakeResumePipeline.capturedService);
     }
 }

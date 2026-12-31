@@ -14,7 +14,7 @@
 
 1. **Gestión de Redes Biológicas (`Network`):** Creación, búsqueda y actualización de redes biológicas asociadas a usuarios.
 2. **Configuración y Ciclo de Vida de Pipelines (`PipelineConfig`):** Configuración de pasos, parámetros de factores de transcripción, niveles de análisis y objetos expertos.
-3. **Lanzamiento y Seguimiento de Ejecuciones (`PipelineExecution`):** Disparo de pipelines biológicos hacia servicios externos (`inferences`, `pubmed-integration`, etc.) y monitoreo del estado de ejecución.
+3. **Lanzamiento y Seguimiento de Ejecuciones (`PipelineExecution`):** Disparo de pipelines biológicos hacia servicios externos (`inferences`, `knowledge-base-service`, etc.) y monitoreo del estado de ejecución.
 4. **Seguridad y Usuarios (`Keycloak` / `User`):** Autenticación, refresco de credenciales y administración de usuarios delegada en Keycloak con almacenamiento local de auditoría/perfil.
 
 ---
@@ -61,7 +61,7 @@
 |   - MongoDB Panache: NetworkRepositoryAdapter, PipelineRepositoryAdapter,             |
 |                      UserRepositoryAdapter                                            |
 |   - External REST Clients: InferencesAdapter, KeycloakAdapter,                        |
-|                            PubmedIntegrationAdapter, BiologicalObjectAdapter          |
+|                            KnowledgeBaseServiceAdapter, BiologicalObjectAdapter       |
 +---------------------------------------------------------------------------------------+
 ```
 
@@ -158,7 +158,7 @@ Configuradas en `application.properties`:
 
 - **Keycloak (`KC_URL`):** Autenticación y tokens OIDC.
 - **`biological-objects` (`biological-object-api`):** Consulta metadatos biológicos.
-- **`pubmed-integration` (`pubmed-integration-api`):** Disparo de búsquedas y minería en literatura médica.
+- **`knowledge-base-service` (`knowledge-base-service-api`):** Disparo de búsquedas y minería en literatura médica y construcción de la base de conocimiento.
 - **`inferences` (`inferences-api`):** Servicio de cálculo e inferencias estadísticas sobre grafos.
 
 ---

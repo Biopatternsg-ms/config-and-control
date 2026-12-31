@@ -23,7 +23,7 @@ import com.biopatternsg.domain.exceptions.UnprocessableEntityException;
 import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.models.PipelineStatus;
 import com.biopatternsg.domain.models.ReportFormat;
-import com.biopatternsg.domain.port.out.TriggerPubmedIntegration;
+import com.biopatternsg.domain.port.out.TriggerKnowledgeBaseService;
 import com.biopatternsg.domain.port.out.repositories.PipelineRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -90,7 +90,7 @@ class RegenerateAlignedObjectsUseCaseTest {
         }
     }
 
-    static class FakeTriggerPubmedIntegration implements TriggerPubmedIntegration {
+    static class FakeTriggerKnowledgeBaseService implements TriggerKnowledgeBaseService {
         final AtomicBoolean generateAlignedObjectsCalled = new AtomicBoolean(false);
 
         @Override
@@ -121,15 +121,15 @@ class RegenerateAlignedObjectsUseCaseTest {
 
     private FakePipelineRepository pipelineRepository;
     private FakePipelineService pipelineService;
-    private FakeTriggerPubmedIntegration triggerPubmedIntegration;
+    private FakeTriggerKnowledgeBaseService triggerKnowledgeBaseService;
     private RegenerateAlignedObjectsUseCase useCase;
 
     @BeforeEach
     void setUp() {
         pipelineRepository = new FakePipelineRepository();
         pipelineService = new FakePipelineService();
-        triggerPubmedIntegration = new FakeTriggerPubmedIntegration();
-        useCase = new RegenerateAlignedObjectsUseCase(pipelineRepository, pipelineService, triggerPubmedIntegration);
+        triggerKnowledgeBaseService = new FakeTriggerKnowledgeBaseService();
+        useCase = new RegenerateAlignedObjectsUseCase(pipelineRepository, pipelineService, triggerKnowledgeBaseService);
     }
 
     @Test
@@ -149,7 +149,7 @@ class RegenerateAlignedObjectsUseCaseTest {
                 PipelineSteps.INFER_PATHWAYS
         ), pipelineService.resetSteps);
         assertTrue(pipelineService.resetStatuses.stream().allMatch(s -> s == Status.PENDING));
-        assertTrue(triggerPubmedIntegration.generateAlignedObjectsCalled.get());
+        assertTrue(triggerKnowledgeBaseService.generateAlignedObjectsCalled.get());
     }
 
     @Test
@@ -157,6 +157,6 @@ class RegenerateAlignedObjectsUseCaseTest {
     void execute_pipelineNotFound_throwsException() {
         assertThrows(UnprocessableEntityException.class, () -> useCase.execute("missing-id"));
         assertTrue(pipelineService.resetSteps.isEmpty());
-        assertFalse(triggerPubmedIntegration.generateAlignedObjectsCalled.get());
+        assertFalse(triggerKnowledgeBaseService.generateAlignedObjectsCalled.get());
     }
 }

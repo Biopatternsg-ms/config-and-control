@@ -21,7 +21,7 @@ import com.biopatternsg.domain.enums.PipelineSteps;
 import com.biopatternsg.domain.enums.Status;
 import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.port.out.TriggerInferences;
-import com.biopatternsg.domain.port.out.TriggerPubmedIntegration;
+import com.biopatternsg.domain.port.out.TriggerKnowledgeBaseService;
 import com.biopatternsg.domain.port.out.repositories.BiologicalObjectRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
 
-    private final TriggerPubmedIntegration triggerPubmedIntegration;
+    private final TriggerKnowledgeBaseService triggerKnowledgeBaseService;
     private final TriggerInferences triggerInferences;
     private final BiologicalObjectRepository biologicalObjectRepository;
     private final PipelineService pipelineService;
@@ -41,20 +41,20 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
     public void orchestrate(PipelineConfig pipelineConfig, PipelineSteps step) {
         switch (step) {
             case SEARCH_LEVELS -> {
-                log.info("Step is SEARCH_LEVELS, triggering PubMed integration for pipeline {}", pipelineConfig.getId());
+                log.info("Step is SEARCH_LEVELS, triggering Knowledge Base Service for pipeline {}", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.COMBINATIONS, Status.IN_PROGRESS);
                 try {
-                    triggerPubmedIntegration.executeBuildsPairs(pipelineConfig);
+                    triggerKnowledgeBaseService.executeBuildsPairs(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to execute builds pairs for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.COMBINATIONS, Status.FAILED);
                 }
             }
             case COMBINATIONS -> {
-                log.info("Step is COMBINATIONS, triggering PubMed integration for pipeline {}", pipelineConfig.getId());
+                log.info("Step is COMBINATIONS, triggering Knowledge Base Service for pipeline {}", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SEARCH_PUBMED_IDS, Status.IN_PROGRESS);
                 try {
-                    triggerPubmedIntegration.executeSearchPubmedIds(pipelineConfig);
+                    triggerKnowledgeBaseService.executeSearchPubmedIds(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to search pubmed IDs for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SEARCH_PUBMED_IDS, Status.FAILED);
@@ -64,7 +64,7 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
                 log.info("Step is SEARCH_PUBMED_IDS, triggering PubTator integration for pipeline {}", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SEARCH_PUBTATOR, Status.IN_PROGRESS);
                 try {
-                    triggerPubmedIntegration.executeSearchPubtator(pipelineConfig);
+                    triggerKnowledgeBaseService.executeSearchPubtator(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to search pubtator for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SEARCH_PUBTATOR, Status.FAILED);
@@ -74,7 +74,7 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
                 log.info("Step is BUILD_KNOWLEDGE_BASE, triggering knowledge base build for pipeline {}", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.BUILD_KNOWLEDGE_BASE, Status.IN_PROGRESS);
                 try {
-                    triggerPubmedIntegration.executeBuildKnowledgeBase(pipelineConfig);
+                    triggerKnowledgeBaseService.executeBuildKnowledgeBase(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to build knowledge base for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.BUILD_KNOWLEDGE_BASE, Status.FAILED);
@@ -84,7 +84,7 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
                 log.info("Step is BUILD_KNOWLEDGE_BASE completed, triggering expert objects alignment for pipeline {}", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.GENERATE_ALIGNED_OBJECTS, Status.IN_PROGRESS);
                 try {
-                    triggerPubmedIntegration.executeGenerateAlignedObjects(pipelineConfig);
+                    triggerKnowledgeBaseService.executeGenerateAlignedObjects(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to generate aligned objects for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.GENERATE_ALIGNED_OBJECTS, Status.FAILED);
@@ -99,14 +99,14 @@ public class PipelineStepOrchestratorImpl implements PipelineStepOrchestrator {
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, Status.IN_PROGRESS);
             }
             case CONFIGURE_KNOWLEDGE_BASE -> {
-                log.info("Step CONFIGURE_KNOWLEDGE_BASE completed successfully for pipeline {}, resetting downstream steps and triggering FIND_ROLES in PubMed integration", pipelineConfig.getId());
+                log.info("Step CONFIGURE_KNOWLEDGE_BASE completed successfully for pipeline {}, resetting downstream steps and triggering FIND_ROLES in Knowledge Base Service", pipelineConfig.getId());
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.CONFIGURE_INFERENCES, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.SELECT_CLOSING_OBJECTS, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.INFER_PATHWAYS, Status.PENDING);
                 pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.FIND_ROLES, Status.IN_PROGRESS);
                 try {
-                    triggerPubmedIntegration.executeFindRoles(pipelineConfig);
+                    triggerKnowledgeBaseService.executeFindRoles(pipelineConfig);
                 } catch (Exception e) {
                     log.error("Failed to execute find roles for pipeline {}", pipelineConfig.getId(), e);
                     pipelineService.updateStep(pipelineConfig.getId(), PipelineSteps.FIND_ROLES, Status.FAILED);
