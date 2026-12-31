@@ -22,14 +22,14 @@ The use case acts as a **lightweight orchestrator** (Constitution Principle II):
 
 1. **Candidate Step Range Resolution:**
    - If `microService == SEARCH_BIOLOGICAL_OBJECTS`: candidate steps are `[LAUNCH, TRANSCRIPTION_FACTOR, EXPERT_OBJECTS, SEARCH_LEVELS]`.
-   - If `microService == PUBMED_INTEGRATION`: candidate steps are `[COMBINATIONS, SEARCH_PUBMED_IDS, SEARCH_PUBTATOR, BUILD_KNOWLEDGE_BASE, GENERATE_ALIGNED_OBJECTS, FIND_ROLES]` (where `FIND_ROLES` resolves its predecessor as `CONFIGURE_KNOWLEDGE_BASE` in `PipelineStepOrchestrator.resolvePreviousStep`).
+   - If `microService == KNOWLEDGE_BASE_SERVICE`: candidate steps are `[COMBINATIONS, SEARCH_PUBMED_IDS, SEARCH_PUBTATOR, BUILD_KNOWLEDGE_BASE, GENERATE_ALIGNED_OBJECTS, FIND_ROLES]` (where `FIND_ROLES` resolves its predecessor as `CONFIGURE_KNOWLEDGE_BASE` in `PipelineStepOrchestrator.resolvePreviousStep`).
 2. **Database Query:**
    - Invokes `PipelineRepository.findInProgressBySteps(candidateSteps)` to retrieve all pipelines currently in progress within those steps.
 3. **Resilient Batch Processing:**
    - For each candidate pipeline:
      - **Owner User Resolution:** Queries `NetworkRepository.findById(pipeline.getNetworkId())` to extract `userId`.
        - If the network does not exist or `userId` is blank, records a failure for that pipeline (`"Cannot resolve userId..."`).
-     - **Delegated Resumption Trigger:** Dispatches the pipeline resumption to the target microservice (`SEARCH_BIOLOGICAL_OBJECTS` via `BiologicalObjectRepository.launchConsole` or `PUBMED_INTEGRATION` via `PipelineStepOrchestrator` using the predecessor step).
+     - **Delegated Resumption Trigger:** Dispatches the pipeline resumption to the target microservice (`SEARCH_BIOLOGICAL_OBJECTS` via `BiologicalObjectRepository.launchConsole` or `KNOWLEDGE_BASE_SERVICE` via `PipelineStepOrchestrator` using the predecessor step).
        - On success, records the pipeline ID in `resumedPipelineIds`.
        - On exception, catches the error, records the pipeline ID in `failedPipelineIds`, and stores the error message in `errors`.
 4. **Summary Consolidation:**

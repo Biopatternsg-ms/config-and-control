@@ -139,9 +139,9 @@ class PipelineServiceTest {
     void pipelineSteps_configureKnowledgeBase_resolvesAndPersists() {
         assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, PipelineSteps.fromString("CONFIGURE_KNOWLEDGE_BASE"));
         assertEquals(PipelineSteps.CONFIGURE_KNOWLEDGE_BASE, PipelineSteps.fromString("configure_knowledge_base"));
-        assertEquals(PipelineStage.PUBMED_INTEGRATION, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE.getStage());
-        assertEquals(PipelineStage.PUBMED_INTEGRATION, PipelineSteps.FIND_ROLES.getStage());
-        assertEquals(PipelineStage.PUBMED_INTEGRATION, PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS.getStage());
+        assertEquals(PipelineStage.KNOWLEDGE_BASE_SERVICE, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE.getStage());
+        assertEquals(PipelineStage.KNOWLEDGE_BASE_SERVICE, PipelineSteps.FIND_ROLES.getStage());
+        assertEquals(PipelineStage.KNOWLEDGE_BASE_SERVICE, PipelineSteps.UPDATE_BIOLOGICAL_OBJECTS.getStage());
         assertEquals(PipelineStage.INFERENCES, PipelineSteps.CONFIGURE_INFERENCES.getStage());
 
         repository.storedConfig = PipelineConfig.builder()

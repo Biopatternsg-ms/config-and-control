@@ -17,5 +17,5 @@ package com.biopatternsg.domain.enums;
 
 public enum MicroService {
     SEARCH_BIOLOGICAL_OBJECTS,
-    PUBMED_INTEGRATION
+    KNOWLEDGE_BASE_SERVICE
 }

@@ -49,7 +49,7 @@ public class ResumePipelineUseCase implements ResumePipeline {
             PipelineSteps.SEARCH_LEVELS
     );
 
-    private static final List<PipelineSteps> PUBMED_STEPS = List.of(
+    private static final List<PipelineSteps> KNOWLEDGE_BASE_STEPS = List.of(
             PipelineSteps.COMBINATIONS,
             PipelineSteps.SEARCH_PUBMED_IDS,
             PipelineSteps.SEARCH_PUBTATOR,
@@ -92,7 +92,7 @@ public class ResumePipelineUseCase implements ResumePipeline {
 
         List<PipelineSteps> candidateSteps = microService == MicroService.SEARCH_BIOLOGICAL_OBJECTS
                 ? BIOLOGICAL_STEPS
-                : PUBMED_STEPS;
+                : KNOWLEDGE_BASE_STEPS;
 
         List<PipelineConfig> candidates = pipelineRepository.findInProgressBySteps(candidateSteps);
         if (candidates == null) {

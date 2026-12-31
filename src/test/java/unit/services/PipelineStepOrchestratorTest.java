@@ -23,7 +23,7 @@ import com.biopatternsg.domain.enums.Status;
 import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.models.PipelineStatus;
 import com.biopatternsg.domain.port.out.TriggerInferences;
-import com.biopatternsg.domain.port.out.TriggerPubmedIntegration;
+import com.biopatternsg.domain.port.out.TriggerKnowledgeBaseService;
 import com.biopatternsg.domain.port.out.repositories.BiologicalObjectRepository;
 import com.biopatternsg.application.services.PipelineService;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +51,7 @@ class PipelineStepOrchestratorTest {
         }
     }
 
-    static class FakeTriggerPubmedIntegration implements TriggerPubmedIntegration {
+    static class FakeTriggerKnowledgeBaseService implements TriggerKnowledgeBaseService {
         AtomicBoolean executeBuildsPairsCalled = new AtomicBoolean(false);
         AtomicBoolean executeSearchPubmedIdsCalled = new AtomicBoolean(false);
         AtomicBoolean executeSearchPubtatorCalled = new AtomicBoolean(false);
@@ -91,7 +91,7 @@ class PipelineStepOrchestratorTest {
             executeFindRolesCalled.set(true);
             capturedFindRolesConfig.set(pipelineConfig);
             if (failFindRoles) {
-                throw new RuntimeException("PubMed findRoles failed");
+                throw new RuntimeException("Knowledge Base Service findRoles failed");
             }
         }
     }
@@ -144,7 +144,7 @@ class PipelineStepOrchestratorTest {
     }
 
     private FakeTriggerInferences triggerInferences;
-    private FakeTriggerPubmedIntegration triggerPubmedIntegration;
+    private FakeTriggerKnowledgeBaseService triggerKnowledgeBaseService;
     private FakeBiologicalObjectRepository biologicalObjectRepository;
     private FakePipelineService pipelineService;
     private PipelineStepOrchestrator orchestrator;
@@ -152,12 +152,12 @@ class PipelineStepOrchestratorTest {
     @BeforeEach
     void setUp() {
         triggerInferences = new FakeTriggerInferences();
-        triggerPubmedIntegration = new FakeTriggerPubmedIntegration();
+        triggerKnowledgeBaseService = new FakeTriggerKnowledgeBaseService();
         biologicalObjectRepository = new FakeBiologicalObjectRepository();
         pipelineService = new FakePipelineService();
 
         orchestrator = new PipelineStepOrchestratorImpl(
-                triggerPubmedIntegration,
+                triggerKnowledgeBaseService,
                 triggerInferences,
                 biologicalObjectRepository,
                 pipelineService
@@ -165,7 +165,7 @@ class PipelineStepOrchestratorTest {
     }
 
     @Test
-    @DisplayName("When CONFIGURE_KNOWLEDGE_BASE completes, orchestrator resets downstream steps, sets FIND_ROLES IN_PROGRESS and triggers PubMed executeFindRoles")
+    @DisplayName("When CONFIGURE_KNOWLEDGE_BASE completes, orchestrator resets downstream steps, sets FIND_ROLES IN_PROGRESS and triggers Knowledge Base Service executeFindRoles")
     void orchestrate_configureKnowledgeBase_resetsDownstreamAndTriggersFindRoles() {
         PipelineConfig config = PipelineConfig.builder().id("pipe-100").build();
 
@@ -183,15 +183,15 @@ class PipelineStepOrchestratorTest {
         assertEquals(PipelineSteps.FIND_ROLES, pipelineService.stepRecords.get(4).step);
         assertEquals(Status.IN_PROGRESS, pipelineService.stepRecords.get(4).status);
 
-        assertTrue(triggerPubmedIntegration.executeFindRolesCalled.get(),
-                "executeFindRoles must be invoked on TriggerPubmedIntegration when CONFIGURE_KNOWLEDGE_BASE completes");
-        assertEquals("pipe-100", triggerPubmedIntegration.capturedFindRolesConfig.get().getId());
+        assertTrue(triggerKnowledgeBaseService.executeFindRolesCalled.get(),
+                "executeFindRoles must be invoked on TriggerKnowledgeBaseService when CONFIGURE_KNOWLEDGE_BASE completes");
+        assertEquals("pipe-100", triggerKnowledgeBaseService.capturedFindRolesConfig.get().getId());
     }
 
     @Test
-    @DisplayName("When CONFIGURE_KNOWLEDGE_BASE completes and PubMed executeFindRoles fails, FIND_ROLES is marked FAILED")
+    @DisplayName("When CONFIGURE_KNOWLEDGE_BASE completes and Knowledge Base Service executeFindRoles fails, FIND_ROLES is marked FAILED")
     void orchestrate_configureKnowledgeBase_findRolesFails_marksFailed() {
-        triggerPubmedIntegration.failFindRoles = true;
+        triggerKnowledgeBaseService.failFindRoles = true;
         PipelineConfig config = PipelineConfig.builder().id("pipe-100-err").build();
 
         orchestrator.orchestrate(config, PipelineSteps.CONFIGURE_KNOWLEDGE_BASE);
@@ -213,7 +213,7 @@ class PipelineStepOrchestratorTest {
         assertEquals(Status.PENDING, pipelineService.stepRecords.get(0).status);
         assertEquals(PipelineSteps.SELECT_CLOSING_OBJECTS, pipelineService.stepRecords.get(1).step);
         assertEquals(Status.IN_PROGRESS, pipelineService.stepRecords.get(1).status);
-        assertFalse(triggerPubmedIntegration.executeFindRolesCalled.get(),
+        assertFalse(triggerKnowledgeBaseService.executeFindRolesCalled.get(),
                 "executeFindRoles must NOT be invoked when CONFIGURE_INFERENCES completes");
     }
 
@@ -302,24 +302,24 @@ class PipelineStepOrchestratorTest {
     }
 
     @Test
-    @DisplayName("resumePipeline with PUBMED_INTEGRATION resolves predecessor step and orchestrates")
-    void resumePipeline_pubmedIntegration_resolvesPredecessorAndOrchestrates() {
-        PipelineConfig config = PipelineConfig.builder().id("pipe-pm").step(PipelineSteps.SEARCH_PUBMED_IDS).build();
+    @DisplayName("resumePipeline with KNOWLEDGE_BASE_SERVICE resolves predecessor step and orchestrates")
+    void resumePipeline_knowledgeBaseService_resolvesPredecessorAndOrchestrates() {
+        PipelineConfig config = PipelineConfig.builder().id("pipe-kb").step(PipelineSteps.SEARCH_PUBMED_IDS).build();
 
-        orchestrator.resumePipeline(config, "user-42", MicroService.PUBMED_INTEGRATION);
+        orchestrator.resumePipeline(config, "user-42", MicroService.KNOWLEDGE_BASE_SERVICE);
 
-        assertTrue(triggerPubmedIntegration.executeSearchPubmedIdsCalled.get());
+        assertTrue(triggerKnowledgeBaseService.executeSearchPubmedIdsCalled.get());
     }
 
     @Test
-    @DisplayName("resumePipeline with PUBMED_INTEGRATION for FIND_ROLES resolves CONFIGURE_KNOWLEDGE_BASE and triggers executeFindRoles")
-    void resumePipeline_pubmedIntegration_findRoles_resolvesConfigureKnowledgeBase() {
-        PipelineConfig config = PipelineConfig.builder().id("pipe-pm-roles").step(PipelineSteps.FIND_ROLES).build();
+    @DisplayName("resumePipeline with KNOWLEDGE_BASE_SERVICE for FIND_ROLES resolves CONFIGURE_KNOWLEDGE_BASE and triggers executeFindRoles")
+    void resumePipeline_knowledgeBaseService_findRoles_resolvesConfigureKnowledgeBase() {
+        PipelineConfig config = PipelineConfig.builder().id("pipe-kb-roles").step(PipelineSteps.FIND_ROLES).build();
 
-        orchestrator.resumePipeline(config, "user-42", MicroService.PUBMED_INTEGRATION);
+        orchestrator.resumePipeline(config, "user-42", MicroService.KNOWLEDGE_BASE_SERVICE);
 
-        assertTrue(triggerPubmedIntegration.executeFindRolesCalled.get());
-        assertEquals("pipe-pm-roles", triggerPubmedIntegration.capturedFindRolesConfig.get().getId());
+        assertTrue(triggerKnowledgeBaseService.executeFindRolesCalled.get());
+        assertEquals("pipe-kb-roles", triggerKnowledgeBaseService.capturedFindRolesConfig.get().getId());
     }
 
     @Test
@@ -328,7 +328,7 @@ class PipelineStepOrchestratorTest {
         PipelineConfig config = PipelineConfig.builder().id("pipe-err").step(PipelineSteps.CONFIG).build();
 
         assertThrows(IllegalStateException.class, () ->
-                orchestrator.resumePipeline(config, "user-42", MicroService.PUBMED_INTEGRATION)
+                orchestrator.resumePipeline(config, "user-42", MicroService.KNOWLEDGE_BASE_SERVICE)
         );
     }
 }

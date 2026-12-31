@@ -8,7 +8,7 @@ Built with **Java 21** and **Quarkus 3**, strictly adhering to **Hexagonal Archi
 
 ## 1. Overview
 
-The `config-and-control` service acts as the central coordinator between the user interface (`biopatternsg-ui`), the identity provider (**Keycloak**), the document database (**MongoDB**), and the scientific processing microservices (`biological-objects`, `pubmed-integration`, `inferences`).
+The `config-and-control` service acts as the central coordinator between the user interface (`biopatternsg-ui`), the identity provider (**Keycloak**), the document database (**MongoDB**), and the scientific processing microservices (`biological-objects`, `knowledge-base-service`, `inferences`).
 
 ### Key Responsibilities
 - **Biological Network Management (`Networks`):** Creation, updates, and paginated querying of user-owned biological networks.
@@ -61,7 +61,7 @@ To run the service locally or in a containerized environment, configure the foll
 | Variable | Description | Default Value | Required |
 |---|---|---|---|
 | `BIOLOGICAL_OBJECTS` | Base URL for the `search-biological-objects` service. | `http://biological-objects:8080` | No |
-| `PUBMED_INTEGRATION_API` | Base URL for the `pubmed-integration` service. | `http://pubmed-integration:8080` | No |
+| `KNOWLEDGE_BASE_SERVICE_URL` | Base URL for the `knowledge-base-service` service. | `http://knowledge-base-service:8080` | No |
 | `INFERENCES_URL` | Base URL for the `inferences` service. | `http://inferences:8080` | No |
 
 ---

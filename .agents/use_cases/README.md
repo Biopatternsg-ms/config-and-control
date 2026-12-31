@@ -28,8 +28,8 @@ This directory contains the detailed technical and functional documentation for 
 | `FindPipelineUseCase` | `FindPipeline` | Queries pipeline configurations by unique ID, exact name, or paginated filters. | [`FindPipelineUseCase.md`](FindPipelineUseCase.md) |
 | `LaunchPipelineUseCase` | `LaunchPipeline` | Initiates execution of a configured pipeline by triggering the `biological-objects` service. | [`LaunchPipelineUseCase.md`](LaunchPipelineUseCase.md) |
 | `GetPipelineExecutionUseCase` | `GetPipelineExecution` | Reconstructs the consolidated execution state, step durations, overall progress, and detailed experiment metrics. | [`GetPipelineExecutionUseCase.md`](GetPipelineExecutionUseCase.md) |
-| `RegenerateAlignedObjectsUseCase` | `RegenerateAlignedObjects` | Resets the manual alignment step to `PENDING` and re-triggers aligned object generation in `pubmed-integration`. | [`RegenerateAlignedObjectsUseCase.md`](RegenerateAlignedObjectsUseCase.md) |
-| `ResumePipelineUseCase` | `ResumePipeline` | Batch-resumes pipelines left in `IN_PROGRESS` status for a target microservice (`SEARCH_BIOLOGICAL_OBJECTS` or `PUBMED_INTEGRATION`). | [`ResumePipelineUseCase.md`](ResumePipelineUseCase.md) |
+| `RegenerateAlignedObjectsUseCase` | `RegenerateAlignedObjects` | Resets the manual alignment step to `PENDING` and re-triggers aligned object generation in `knowledge-base-service`. | [`RegenerateAlignedObjectsUseCase.md`](RegenerateAlignedObjectsUseCase.md) |
+| `ResumePipelineUseCase` | `ResumePipeline` | Batch-resumes pipelines left in `IN_PROGRESS` status for a target microservice (`SEARCH_BIOLOGICAL_OBJECTS` or `KNOWLEDGE_BASE_SERVICE`). | [`ResumePipelineUseCase.md`](ResumePipelineUseCase.md) |
 
 ### 3. User Authentication & Administration (`User` / `Keycloak`)
 

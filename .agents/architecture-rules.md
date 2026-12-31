@@ -60,7 +60,7 @@ Implementations (`*UseCase.java`) must remain lean and act purely as orchestrato
 - Multi-step biological workflow progression, state machine transitions, step metric recalculations, and phase transitions belong in **Application Services**.
 - Examples:
   - `PipelineService`: Handles step updates, metric recording, and state persistence.
-  - `PipelineStepOrchestrator`: Coordinates which external services (`inferences`, `pubmed-integration`) to invoke based on pipeline step completions.
+  - `PipelineStepOrchestrator`: Coordinates which external services (`inferences`, `knowledge-base-service`) to invoke based on pipeline step completions.
 
 ### 3.2. Strict Encapsulation and Interface-Implementation Separation
 For any new or refactored Application Service:
@@ -99,7 +99,7 @@ For any new or refactored Application Service:
 - Separate concerns: MongoDB collections (`infrastructure.mongo_db.collections.*`) must be converted to Domain Models (`domain.models.*`) via Static Mappers before returning to the application layer.
 
 ### 5.2. External REST Clients
-- External microservices (`biological-objects`, `inferences`, `pubmed-integration`, `keycloak`) are consumed via MicroProfile REST Client interfaces under `infrastructure.clients.*` and wrapped by outbound adapters under `infrastructure.adapters.out.repositories.*`.
+- External microservices (`biological-objects`, `inferences`, `knowledge-base-service`, `keycloak`) are consumed via MicroProfile REST Client interfaces under `infrastructure.clients.*` and wrapped by outbound adapters under `infrastructure.adapters.out.repositories.*`.
 
 ---
 

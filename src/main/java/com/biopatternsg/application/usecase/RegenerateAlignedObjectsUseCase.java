@@ -19,7 +19,7 @@ import com.biopatternsg.domain.enums.PipelineSteps;
 import com.biopatternsg.domain.enums.Status;
 import com.biopatternsg.domain.exceptions.UnprocessableEntityException;
 import com.biopatternsg.domain.port.in.RegenerateAlignedObjects;
-import com.biopatternsg.domain.port.out.TriggerPubmedIntegration;
+import com.biopatternsg.domain.port.out.TriggerKnowledgeBaseService;
 import com.biopatternsg.domain.port.out.repositories.PipelineRepository;
 import com.biopatternsg.application.services.PipelineService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -31,7 +31,7 @@ public class RegenerateAlignedObjectsUseCase implements RegenerateAlignedObjects
 
     private final PipelineRepository pipelineRepository;
     private final PipelineService pipelineService;
-    private final TriggerPubmedIntegration triggerPubmedIntegration;
+    private final TriggerKnowledgeBaseService triggerKnowledgeBaseService;
 
     @Override
     public void execute(String pipelineId) {
@@ -46,6 +46,6 @@ public class RegenerateAlignedObjectsUseCase implements RegenerateAlignedObjects
         pipelineService.updateStep(pipelineId, PipelineSteps.CONFIGURE_INFERENCES, Status.PENDING);
         pipelineService.updateStep(pipelineId, PipelineSteps.SELECT_CLOSING_OBJECTS, Status.PENDING);
         pipelineService.updateStep(pipelineId, PipelineSteps.INFER_PATHWAYS, Status.PENDING);
-        triggerPubmedIntegration.executeGenerateAlignedObjects(pipeline);
+        triggerKnowledgeBaseService.executeGenerateAlignedObjects(pipeline);
     }
 }

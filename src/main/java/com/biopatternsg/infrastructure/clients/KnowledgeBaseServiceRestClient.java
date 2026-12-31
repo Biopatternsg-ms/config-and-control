@@ -26,30 +26,30 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 
-@RegisterRestClient(configKey = "pubmed-integration-api")
-public interface PubmedRestClient {
+@RegisterRestClient(configKey = "knowledge-base-service-api")
+public interface KnowledgeBaseServiceRestClient {
 
     @POST
-    @Path("/pubmed/build-pairs")
+    @Path("/knowledge-base/build-pairs")
     void buildPairs(BuildPairsRequest request, @HeaderParam("x-user-id") String userId);
 
     @POST
-    @Path("/pubmed/search-pubmed-ids-by-pairs")
+    @Path("/knowledge-base/search-pubmed-ids-by-pairs")
     void searchPubmedIds(SearchPubmedIdsRequest request, @HeaderParam("x-user-id") String userId);
 
     @POST
-    @Path("/pubmed/search-pubtator-by-pmids")
+    @Path("/knowledge-base/search-pubtator-by-pmids")
     void searchPubtator(SearchPubtatorRequest request, @HeaderParam("x-user-id") String userId);
 
     @POST
-    @Path("/pubmed/generate-kb")
+    @Path("/knowledge-base/generate-kb")
     void generateKb(GenerateKbRequest request, @HeaderParam("x-user-id") String userId);
 
     @POST
-    @Path("/pubmed/generate-aligned-objects")
+    @Path("/knowledge-base/generate-aligned-objects")
     void generateAlignedObjects(GenerateAlignedObjectsRequest request, @HeaderParam("x-user-id") String userId);
 
     @POST
-    @Path("/pubmed/find-roles")
+    @Path("/knowledge-base/find-roles")
     void findRoles(FindRolesRequest request, @HeaderParam("x-user-id") String userId);
 }

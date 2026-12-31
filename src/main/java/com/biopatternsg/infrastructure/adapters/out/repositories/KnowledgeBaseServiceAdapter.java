@@ -17,9 +17,9 @@ package com.biopatternsg.infrastructure.adapters.out.repositories;
 
 import com.biopatternsg.domain.models.PipelineConfig;
 import com.biopatternsg.domain.models.pipeline_config.ExpertObjectConfig;
-import com.biopatternsg.domain.port.out.TriggerPubmedIntegration;
+import com.biopatternsg.domain.port.out.TriggerKnowledgeBaseService;
 import com.biopatternsg.infrastructure.adapters.mappers.PipelineMapper;
-import com.biopatternsg.infrastructure.clients.PubmedRestClient;
+import com.biopatternsg.infrastructure.clients.KnowledgeBaseServiceRestClient;
 import com.biopatternsg.infrastructure.dtos.BuildPairsRequest;
 import com.biopatternsg.infrastructure.dtos.FindRolesRequest;
 import com.biopatternsg.infrastructure.dtos.GenerateAlignedObjectsRequest;
@@ -38,16 +38,16 @@ import java.util.Objects;
 
 @Slf4j
 @ApplicationScoped
-public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
+public class KnowledgeBaseServiceAdapter implements TriggerKnowledgeBaseService {
 
-    private final PubmedRestClient pubmedRestClient;
+    private final KnowledgeBaseServiceRestClient knowledgeBaseServiceRestClient;
     private final SessionUtil sessionUtil;
     private static final int DEFAULT_LEVEL = 1;
     private static final int DEFAULT_RETMAX = 10;
 
     @Inject
-    public PubmedIntegrationAdapter(@RestClient PubmedRestClient pubmedRestClient, SessionUtil sessionUtil) {
-        this.pubmedRestClient = pubmedRestClient;
+    public KnowledgeBaseServiceAdapter(@RestClient KnowledgeBaseServiceRestClient knowledgeBaseServiceRestClient, SessionUtil sessionUtil) {
+        this.knowledgeBaseServiceRestClient = knowledgeBaseServiceRestClient;
         this.sessionUtil = sessionUtil;
     }
 
@@ -61,10 +61,10 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
         );
         try {
             String userId = sessionUtil.getUserId();
-            pubmedRestClient.buildPairs(request, userId);
-            log.info("Pubmed API buildPairs called successfully for pipeline {}", pipelineConfig.getId());
+            knowledgeBaseServiceRestClient.buildPairs(request, userId);
+            log.info("Knowledge Base Service API buildPairs called successfully for pipeline {}", pipelineConfig.getId());
         } catch (Exception e) {
-            log.error("Error calling Pubmed API buildPairs for pipeline {}", pipelineConfig.getId(), e);
+            log.error("Error calling Knowledge Base Service API buildPairs for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
     }
@@ -78,10 +78,10 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
 
         try {
             String userId = sessionUtil.getUserId();
-            pubmedRestClient.searchPubmedIds(request, userId);
-            log.info("Pubmed API searchPubmedIds called successfully for pipeline {}", pipelineConfig.getId());
+            knowledgeBaseServiceRestClient.searchPubmedIds(request, userId);
+            log.info("Knowledge Base Service API searchPubmedIds called successfully for pipeline {}", pipelineConfig.getId());
         } catch (Exception e) {
-            log.error("Error calling Pubmed API searchPubmedIds for pipeline {}", pipelineConfig.getId(), e);
+            log.error("Error calling Knowledge Base Service API searchPubmedIds for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
     }
@@ -94,10 +94,10 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
 
         try {
             String userId = sessionUtil.getUserId();
-            pubmedRestClient.searchPubtator(request, userId);
-            log.info("Pubmed API searchPubtator called successfully for pipeline {}", pipelineConfig.getId());
+            knowledgeBaseServiceRestClient.searchPubtator(request, userId);
+            log.info("Knowledge Base Service API searchPubtator called successfully for pipeline {}", pipelineConfig.getId());
         } catch (Exception e) {
-            log.error("Error calling Pubmed API searchPubtator for pipeline {}", pipelineConfig.getId(), e);
+            log.error("Error calling Knowledge Base Service API searchPubtator for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
     }
@@ -110,10 +110,10 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
 
         try {
             String userId = sessionUtil.getUserId();
-            pubmedRestClient.generateKb(request, userId);
-            log.info("Pubmed API generateKb called successfully for pipeline {}", pipelineConfig.getId());
+            knowledgeBaseServiceRestClient.generateKb(request, userId);
+            log.info("Knowledge Base Service API generateKb called successfully for pipeline {}", pipelineConfig.getId());
         } catch (Exception e) {
-            log.error("Error calling Pubmed API generateKb for pipeline {}", pipelineConfig.getId(), e);
+            log.error("Error calling Knowledge Base Service API generateKb for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
     }
@@ -131,10 +131,10 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
 
         try {
             String userId = sessionUtil.getUserId();
-            pubmedRestClient.generateAlignedObjects(request, userId);
-            log.info("Pubmed API generateAlignedObjects called successfully for pipeline {}", pipelineConfig.getId());
+            knowledgeBaseServiceRestClient.generateAlignedObjects(request, userId);
+            log.info("Knowledge Base Service API generateAlignedObjects called successfully for pipeline {}", pipelineConfig.getId());
         } catch (Exception e) {
-            log.error("Error calling Pubmed API generateAlignedObjects for pipeline {}", pipelineConfig.getId(), e);
+            log.error("Error calling Knowledge Base Service API generateAlignedObjects for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
     }
@@ -149,7 +149,7 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
 
         List<String> alignedObjects = resolveAlignedObjects(pipelineConfig);
 
-        log.info("Triggering FIND_ROLES in PubMed integration for pipeline {} with {} aligned objects: {}",
+        log.info("Triggering FIND_ROLES in Knowledge Base Service for pipeline {} with {} aligned objects: {}",
                 pipelineConfig.getId(), alignedObjects.size(), alignedObjects);
 
         FindRolesRequest request = new FindRolesRequest(
@@ -158,10 +158,10 @@ public class PubmedIntegrationAdapter implements TriggerPubmedIntegration {
         );
 
         try {
-            pubmedRestClient.findRoles(request, userId);
-            log.info("Pubmed API findRoles called successfully for pipeline {}", pipelineConfig.getId());
+            knowledgeBaseServiceRestClient.findRoles(request, userId);
+            log.info("Knowledge Base Service API findRoles called successfully for pipeline {}", pipelineConfig.getId());
         } catch (Exception e) {
-            log.error("Error calling Pubmed API findRoles for pipeline {}", pipelineConfig.getId(), e);
+            log.error("Error calling Knowledge Base Service API findRoles for pipeline {}", pipelineConfig.getId(), e);
             throw e instanceof RuntimeException re ? re : new RuntimeException(e);
         }
     }
